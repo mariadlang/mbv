@@ -35,7 +35,7 @@ export const missingLegalFields = [
 export const isLegalIdentityComplete = missingLegalFields.length === 0;
 
 export const legalDocuments: LegalDocumentDefinition[] = [
-  { id: "terms", type: "terms", title: "Términos y Condiciones", version: LEGAL_VERSION, effectiveDate: "2026-09-11", updatedAt: "2026-09-11", contentReference: "/terms", active: true },
+  { id: "terms", type: "terms", title: "Términos y Condiciones", version: LEGAL_VERSION, effectiveDate: "2026-09-11", updatedAt: "2026-11-26", contentReference: "/terms", active: true },
   { id: "data-policy", type: "data_policy", title: "Política de Tratamiento de Datos", version: LEGAL_VERSION, effectiveDate: "2026-09-11", updatedAt: "2026-09-28", contentReference: "/data-policy", active: true },
   { id: "privacy-notice", type: "privacy_notice", title: "Aviso de Privacidad", version: LEGAL_VERSION, effectiveDate: "2026-09-11", updatedAt: "2026-09-30", contentReference: "/privacy", active: true },
   { id: "cookies", type: "cookies", title: "Política de Cookies", version: COOKIE_POLICY_VERSION, effectiveDate: "2026-09-11", updatedAt: "2026-09-11", contentReference: "/cookies", active: true },
