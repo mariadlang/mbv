@@ -1,4 +1,9 @@
 # Historial verificable de My Best Version
+## 2026-11-26 — Gratis y Premium desde el registro
+
+Gratis incluye planificación, hábitos, Finanzas, análisis y recomendaciones. Premium añade Alimentación y Entrenamiento. Las cuentas nuevas reciben 30 días desde su fecha de creación, sin tarjeta ni suscripción automática. La página principal lleva a una demo y al registro directo. La antigua campaña deja de recibir participación. Los registros previos y las suscripciones pagadas se conservan.
+
+Cambios en permisos, portada, registro, Mi día, Mi semana, Mi plan y migración de Supabase. La prueba transaccional en `supabase/tests/signup_premium_trial.sql` cubre confirmación de correo, otorgamiento único, vencimiento, ausencia de cobro, bloqueo y prioridad de las suscripciones pagadas. Validación de publicación y seguimiento semanal en [el tablero de MBV](https://chatgpt.com/space/page_23e18c3485a081919d3c16dfd34584dd).
 
 ## 2026-11-19 — creación directa en Mis listas — publicada y comprobada
 

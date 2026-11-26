@@ -58,7 +58,7 @@ describe("reglas de acceso", () => {
     expect(isTrialPlanningDateAllowed(trial, "2026-9-01")).toBe(false);
   });
 
-  it("reserva fitness, nutrición y el plan a cinco años para Premium", () => {
+  it("reserva alimentación y entrenamiento para Premium", () => {
     expect(canAccessFeature(trial, "fitness_and_nutrition")).toBe(false);
     const premium = { ...trial, accessStatus: "active" as const, subscriptionStatus: "active" as const };
     expect(canAccessFeature(premium, "five_year_planning")).toBe(true);
@@ -70,9 +70,9 @@ describe("reglas de acceso", () => {
     expect(isTrialPlanningMonthAllowed(premium, "2032-13")).toBe(false);
   });
 
-  it("conserva Finanzas hasta el vencimiento de una prueba legacy ya concedida", () => {
+  it("mantiene Finanzas incluso cuando termina una prueba anterior", () => {
     expect(canAccessFeature(trial, "finance")).toBe(true);
-    expect(canAccessFeature({ ...trial, serverNow: trial.trialEndsAt! }, "finance")).toBe(false);
+    expect(canAccessFeature({ ...trial, serverNow: trial.trialEndsAt! }, "finance")).toBe(true);
     expect(canAccessFeature(trial, "fitness_and_nutrition")).toBe(false);
   });
 
@@ -88,7 +88,10 @@ describe("reglas de acceso", () => {
     expect(isTrialPlanningDateAllowed(free, "2032-04-15")).toBe(true);
     expect(getTrialPlanningDateBounds(free)).toBeNull();
     expect(canAccessFeature(free, "fitness_and_nutrition")).toBe(false);
-    expect(canAccessFeature(free, "finance")).toBe(false);
+    for (const feature of ["finance", "advanced_progress", "recommendations", "five_year_planning"] as const) {
+      expect(canAccessFeature(free, feature)).toBe(true);
+      expect(canAccessFeature({ ...free, accessStatus: "blocked" }, feature)).toBe(false);
+    }
   });
 
   it("concede las capacidades Premium durante la prueba promocional de 30 días", () => {
@@ -106,7 +109,7 @@ describe("reglas de acceso", () => {
     expect(canAccessFeature({
       ...promotionalTrial,
       serverNow: promotionalTrial.trialEndsAt!,
-    }, "advanced_progress")).toBe(false);
+    }, "fitness_and_nutrition")).toBe(false);
   });
 
   it("exige un período pagado vigente incluso si el estado almacenado era Premium", () => {
@@ -122,7 +125,7 @@ describe("reglas de acceso", () => {
       currentPeriodEndsAt: "2026-10-01T12:00:00.000Z",
     };
     expect(canAccessFeature(paid, "finance")).toBe(true);
-    expect(canAccessFeature({ ...paid, serverNow: paid.currentPeriodEndsAt }, "finance")).toBe(false);
+    expect(canAccessFeature({ ...paid, serverNow: paid.currentPeriodEndsAt }, "finance")).toBe(true);
   });
 
   it("conserva el bypass de todas las funciones Premium para superadmin", () => {

@@ -7,14 +7,7 @@ const viewports = [
 ] as const;
 
 async function dismissLandingOverlays(page: Page) {
-  const launchLayer = page.locator(".landing-launch-layer");
-  const launchDialog = launchLayer.getByRole("dialog");
-  if (await launchDialog.waitFor({ state: "visible", timeout: 6_000 }).then(() => true).catch(() => false)) {
-    await launchDialog.getByRole("button", { name: /Cerrar|Close/ }).click();
-    await expect(launchDialog).toBeHidden();
-    await expect(launchLayer).toHaveCount(0);
-  }
-
+  await expect(page.locator(".landing-launch-layer")).toHaveCount(0);
   const cookieButton = page.getByRole("button", { name: "Solo necesarias" });
   if (await cookieButton.waitFor({ state: "visible", timeout: 2_000 }).then(() => true).catch(() => false)) await cookieButton.click();
 }

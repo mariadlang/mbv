@@ -11,6 +11,12 @@ describe("Google Calendar entitlement", () => {
     expect(calendarAccessAllowedForProfile({ ...base, role: "superadmin", access_status: "active", trial_ends_at: null }, now)).toBe(true);
   });
 
+  it.each(["free", "trial_active", "trial_expired"])("includes calendar and future plans with %s", (access_status) => {
+    const profile = { ...base, access_status };
+    expect(calendarAccessAllowedForProfile(profile, now)).toBe(true);
+    expect(calendarPlanningDateAllowedForProfile(profile, "2030-12-31")).toBe(true);
+  });
+
   it("rejects missing, blocked and expired access", () => {
     expect(calendarAccessAllowedForProfile(null, now)).toBe(false);
     expect(calendarAccessAllowedForProfile({ ...base, access_status: "blocked" }, now)).toBe(false);

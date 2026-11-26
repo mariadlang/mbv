@@ -31,7 +31,7 @@ describe("H01 Today stored task time", () => {
     snapshot.projects = [{ id: "project", name: "Proyecto vinculado", outcome: "Resultado", status: "active", createdAt: stamp, updatedAt: stamp }];
     const before = structuredClone(snapshot);
     const planner = { snapshot } as PlannerController;
-    const tree = () => <I18nProvider><RouterProvider router={createMemoryRouter([{ path: "/", element: <UnsavedDraftProvider><TodayPage planner={planner} onQuickCapture={vi.fn()} onNeedHelp={vi.fn()} /></UnsavedDraftProvider> }])} /></I18nProvider>;
+    const tree = () => <I18nProvider><RouterProvider router={createMemoryRouter([{ path: "/", element: <UnsavedDraftProvider><TodayPage healthAvailable={false} planner={planner} onQuickCapture={vi.fn()} onNeedHelp={vi.fn()} /></UnsavedDraftProvider> }])} /></I18nProvider>;
     const view = render(tree());
     const rows = () => Array.from(view.container.querySelectorAll(".day-timeline-list article"));
     const details = () => rows().map(row => row.querySelector("small")?.textContent);

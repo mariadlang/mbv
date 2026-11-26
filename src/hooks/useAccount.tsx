@@ -11,7 +11,7 @@ import { analyticsService, claimQueuedProductEvents, clearQueuedProductEvents, c
 import { useCookieConsent } from "@/src/features/legal/CookieConsent";
 import { clearPendingReferralAttribution, readPendingReferralAttribution } from "@/src/services/referralAttributionService";
 import { publicConfig } from "@/src/lib/publicConfig";
-import { COMMERCIAL_ACCESS_UPDATED_EVENT, participationService } from "@/src/services/participationService";
+import { COMMERCIAL_ACCESS_UPDATED_EVENT } from "@/src/services/participationService";
 
 interface AccountContextValue {
   configured: boolean;
@@ -58,7 +58,6 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     analyticsUserIdRef.current = nextUser?.id ?? null;
     setUser(nextUser);
     if (!nextUser || !nextUser.emailVerified) { setPreferences(null); setPreferencesLoading(false); setLoading(false); return; }
-    void participationService.flush(nextUser.id);
     setPreferencesLoading(true);
     try {
       const nextAccess = await authService.getOrStartAccess();
@@ -110,6 +109,16 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     window.addEventListener(COMMERCIAL_ACCESS_UPDATED_EVENT, refreshCommercialAccess);
     return () => window.removeEventListener(COMMERCIAL_ACCESS_UPDATED_EVENT, refreshCommercialAccess);
   }, [loadForUser, user]);
+
+  useEffect(() => {
+    if (!access || access.accessStatus !== "trial_active" || !access.trialEndsAt || !user) return;
+    const remaining = Date.parse(access.trialEndsAt) - Date.parse(access.serverNow);
+    // Refresh from the server before the browser timer limit, or when the trial ends.
+    if (!Number.isFinite(remaining) || remaining <= 0) return;
+    const delay = Math.min(remaining + 100, 2_000_000_000);
+    const timer = window.setTimeout(() => { void loadForUser(user); }, delay);
+    return () => window.clearTimeout(timer);
+  }, [access, loadForUser, user]);
 
   useEffect(() => {
     if (!publicConfig.closedBeta || !user?.emailVerified) return;

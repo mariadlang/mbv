@@ -103,7 +103,7 @@ describe("sincronización de consentimiento entre pestañas", () => {
     const view = render(createElement(I18nProvider, null, createElement(MemoryRouter, null,
       createElement(CookieConsentProvider, null,
         createElement(ConsentProbe),
-        createElement(TestPremiumFeatureGate, { access: trialAccess, feature: "five_year_planning" }, createElement("span", null, "Premium"))))));
+        createElement(TestPremiumFeatureGate, { access: trialAccess, feature: "fitness_and_nutrition" }, createElement("span", null, "Premium"))))));
     await waitFor(() => expect(view.getByTestId("analytics-consent").textContent).toBe("off"));
     expect(track).not.toHaveBeenCalled();
 

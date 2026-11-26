@@ -49,12 +49,7 @@ async function dismissCookieBanner(page: Page) {
 }
 
 async function dismissLandingEntryPrompts(page: Page) {
-  const dialog = page.locator(".landing-launch-modal");
-  const alreadySeen = await page.evaluate(() => Boolean(localStorage.getItem("mbv:launch-waitlist:v1:seen")));
-  if (alreadySeen && !await dialog.isVisible()) await page.locator(".landing-launch-invitation button").click();
-  await expect(dialog).toBeVisible({ timeout: 15_000 });
-  await dialog.locator(".modal__header .icon-button").click();
-  await expect(dialog).toBeHidden();
+  await expect(page.locator(".landing-launch-modal")).toHaveCount(0);
   await dismissCookieBanner(page);
 }
 
@@ -1021,6 +1016,20 @@ test("commercial admin reviews evidence and activates the one-time trial explici
   await expect(row.getByRole("button", { name: "Activar 30 días de Premium gratis", exact: true })).toHaveCount(0);
 });
 
+for (const tier of ["free", "trial_expired"] as const) {
+  test(`finance and planning stay available and only wellness needs Premium with ${tier}`, async ({ page }) => {
+    await completeOnboarding(page, "María", /Mi día/, false, `/app/dashboard?e2e-access=${tier}`);
+    await page.goto("/app/finance");
+    await expect(page.getByRole("heading", { name: "Finanzas", exact: true })).toBeVisible();
+    await page.goto("/app/planning/weekly");
+    await expect(page.getByRole("heading", { name: "Mi semana" })).toBeVisible();
+    await page.goto("/app/health");
+    await expect(page.locator(".premium-gate")).toBeVisible();
+    await page.goto("/app/progress");
+    await expect(page.locator(".premium-gate")).toHaveCount(0);
+  });
+}
+
 test("the 30-day promotional trial unlocks Premium without creating a paid subscription", async ({ page }) => {
   await completeOnboarding(page, "María", /Mi día/, false, "/app/dashboard?e2e-access=reward-trial");
 
@@ -1029,7 +1038,7 @@ test("the 30-day promotional trial unlocks Premium without creating a paid subsc
 
   await page.goto("/app/settings");
   await expect(page.getByRole("heading", { name: "Mi plan", exact: true })).toBeVisible();
-  await expect(page.locator("#plan-settings").getByText("Premium · beneficio de 30 días", { exact: true })).toBeVisible();
+  await expect(page.locator("#plan-settings").getByText("Premium · prueba de 30 días", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Cancelar renovación", exact: true })).toHaveCount(0);
 });
 
@@ -1795,7 +1804,7 @@ test("landing exposes its exact anchors and truthful Free and Premium terms", as
   await expect(page.getByRole("heading", { level: 1, name: /Tu mejor versión\s+empieza aquí/i })).toBeVisible();
 
   const premiumSpotlight = page.getByRole("heading", { name: "Premium amplía tu experiencia", exact: true }).locator("xpath=ancestor::section");
-  for (const title of ["Fitness y alimentación", "Finanzas", "Análisis avanzado del progreso", "Recomendaciones para ti"]) {
+  for (const title of ["Alimentación", "Entrenamiento"]) {
     await expect(premiumSpotlight.locator("article").filter({ has: page.getByRole("heading", { name: title, exact: true }) })).toContainText("Premium");
   }
 
@@ -1850,20 +1859,15 @@ test("landing exposes its exact anchors and truthful Free and Premium terms", as
   expect(accessStorageAfter).toEqual(accessStorageBefore);
   await expect(page).toHaveURL(landingUrlBeforeCheckout);
 
-  const reward = page.getByRole("region", { name: "Tu constancia tiene recompensa" });
-  await expect(reward).toContainText("Usa My Best Version durante 30 días consecutivos");
-  await expect(reward).toContainText("y recibe 30 días Premium gratis.");
-  await expect(reward).toContainText("30 días consecutivos");
-  await expect(reward).toContainText("30 días Premium");
-  await expect(reward).toContainText("Sin costo");
-  await expect(reward).toContainText("Para sumar un día, guarda al menos una acción en Visión, Metas, Hábitos o Mi día.");
-  await expect(reward).not.toContainText(/equipo|alerta|activación/i);
+  const reward = page.getByRole("region", { name: "Prueba Premium durante 30 días" });
+  await expect(reward).toContainText("Tu prueba de Premium empieza automáticamente al crear tu cuenta y dura 30 días.");
+  await expect(reward).toContainText("Alimentación y Entrenamiento");
   await expect(reward.getByRole("link", { name: "Empezar gratis", exact: true })).toHaveAttribute("href", "/signup");
 
   await page.goto(signedOutPath("/trial"));
   await dismissCookieBanner(page);
-  const trialReward = page.getByRole("region", { name: "30 días consecutivos, 30 días Premium" });
-  await expect(trialReward).toContainText("Usa My Best Version durante 30 días consecutivos y recibe 30 días Premium gratis.");
+  const trialReward = page.getByRole("region", { name: "30 días de Premium al crear tu cuenta" });
+  await expect(trialReward).toContainText("Tu prueba comienza automáticamente al crear la cuenta.");
   await expect(trialReward).toContainText("Sin costo");
   await expect(trialReward).not.toContainText(/equipo|alerta|activación/i);
 });
@@ -1941,7 +1945,7 @@ test("landing has no horizontal overflow at every required width", async ({ page
     await page.locator("section#planes").scrollIntoViewIfNeeded();
     await expectNoHorizontalOverflow(page, `landing pricing at ${viewport.width}x${viewport.height}`);
     await page.locator(".landing-section--after-trial").scrollIntoViewIfNeeded();
-    await expect(page.getByRole("heading", { name: "Tu constancia tiene recompensa", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Prueba Premium durante 30 días", exact: true })).toBeVisible();
     await expectNoHorizontalOverflow(page, `landing reward at ${viewport.width}x${viewport.height}`);
   }
 

@@ -7,7 +7,6 @@ import { useCookieConsent } from "@/src/features/legal/CookieConsent";
 import { useI18n } from "@/src/i18n/I18nProvider";
 import { landingContent } from "@/src/features/landing/landingContent";
 import { LandingNavigation } from "@/src/features/landing/LandingNavigation";
-import { LandingLaunchInvitation } from "@/src/features/landing/LandingLaunchInvitation";
 import {
   LandingBenefits,
   LandingHero,
@@ -101,13 +100,12 @@ export function LandingPage() {
       <a className="landing-skip-link" href="#landing-main">{content.accessibility.skipLink}</a>
       <LandingNavigation content={content} authenticated={authenticated} onNavigation={trackNavigation} onPrimaryAction={() => trackTrialAction("landing_header")} onLogin={() => trackLogin("landing_header")} />
       <main id="landing-main">
-        <LandingLaunchInvitation />
-        <LandingHero content={content} authenticated={authenticated} onTrialAction={trackTrialAction} onLogin={trackLogin} />
+        <LandingHero content={content} authenticated={authenticated} onLogin={trackLogin} />
+        <LandingShowcase content={content} />
         <LandingBenefits content={content} />
         <LandingProblemSolution content={content} />
         <LandingHowItWorks content={content} />
         <LandingIncluded content={content} />
-        <LandingShowcase content={content} />
         <LandingPremium content={content} />
         <LandingPricing content={content} authenticated={authenticated} getPurchaseDestination={getPurchaseDestination} onTrialAction={trackTrialAction} onCheckout={trackCheckout} onPricingChange={trackPricingChange} />
         <LandingComparison content={content} />

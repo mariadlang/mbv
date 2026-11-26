@@ -27,14 +27,14 @@ const freeFeatureKeys: NavigationSpaceProgressMessageKey[] = [
   "settings.plan.feature.habits",
   "settings.plan.feature.today",
   "settings.plan.feature.dashboard",
+  "settings.plan.feature.recommendations",
+  "settings.plan.feature.analysis",
+  "settings.plan.feature.finance",
 ];
 
 const premiumFeatureKeys: NavigationSpaceProgressMessageKey[] = [
   ...freeFeatureKeys,
   "settings.plan.feature.fitness",
-  "settings.plan.feature.finance",
-  "settings.plan.feature.analysis",
-  "settings.plan.feature.recommendations",
 ];
 
 const paymentStatusMessageKeys: Record<SubscriptionStatus, NavigationSpaceProgressMessageKey> = {
@@ -60,13 +60,6 @@ function PlanSettingsCard({ access }: { access: UserAccess }) {
   const premium = isPremiumAccess(access);
   const hasBillingRelationship = access.subscriptionStatus !== "none";
   const features = premium ? premiumFeatureKeys : freeFeatureKeys;
-  const participationCopy = access.eligibilityStatus === "eligible"
-    ? m("settings.plan.participationEligible")
-    : access.eligibilityStatus === "activated"
-      ? m("settings.plan.participationActivated")
-      : access.eligibilityStatus === "conflict_paid_premium"
-        ? m("settings.plan.participationConflict")
-        : m("settings.plan.participationProgress", { count: Math.min(30, access.currentStreakDays) });
   const periodCopy = access.accessStatus === "trial_active" && access.trialStartedAt && access.trialEndsAt
     ? m("settings.plan.trialPeriod", { start: formatDate(access.trialStartedAt, { dateStyle: "medium" }), end: formatDate(access.trialEndsAt, { dateStyle: "medium" }) })
     : access.cancelAtPeriodEnd && access.currentPeriodEndsAt
@@ -83,7 +76,6 @@ function PlanSettingsCard({ access }: { access: UserAccess }) {
       <div><dt>{m("settings.plan.planLabel")}</dt><dd>{m(planNameMessageKey(access))}</dd></div>
       <div><dt>{m("settings.plan.paymentLabel")}</dt><dd>{access.accessStatus === "blocked" ? m("settings.plan.status.blocked") : m(paymentStatusMessageKeys[access.subscriptionStatus])}</dd></div>
       {periodCopy ? <div><dt>{m("settings.plan.periodLabel")}</dt><dd>{periodCopy}</dd></div> : null}
-      <div><dt>{m("settings.plan.participation")}</dt><dd>{participationCopy}</dd></div>
     </dl>
     <div className="settings-plan-card__features"><strong>{m("settings.plan.functionsLabel")}</strong><ul>{features.map((key) => <li key={key}><CheckCircle2 size={15} /> {m(key)}</li>)}</ul></div>
     {premium || hasBillingRelationship

@@ -7,12 +7,10 @@ import { LandingHeroVisual, LandingProductShowcase } from "@/src/features/landin
 interface LandingStorySectionsProps {
   content: LandingContent;
   authenticated: boolean;
-  onTrialAction(source: "landing_hero"): void;
   onLogin(source: "landing_hero"): void;
 }
 
-export function LandingHero({ content, authenticated, onTrialAction, onLogin }: LandingStorySectionsProps) {
-  const destination = authenticated ? "/app/dashboard" : "/signup";
+export function LandingHero({ content, authenticated, onLogin }: LandingStorySectionsProps) {
   return (
     <section id="inicio" className="landing-hero landing-shell" aria-labelledby="landing-title">
       <div className="landing-hero__copy">
@@ -20,9 +18,7 @@ export function LandingHero({ content, authenticated, onTrialAction, onLogin }: 
         <h1 id="landing-title">{content.hero.title} <em>{content.hero.accent}</em></h1>
         {content.hero.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
         <div className="landing-actions">
-          <Link className="landing-button landing-button--primary" to={destination} onClick={() => onTrialAction("landing_hero")}>
-            {authenticated ? content.actions.openSpace : content.actions.start}<ArrowRight aria-hidden="true" size={18} />
-          </Link>
+          {authenticated ? <Link className="landing-button landing-button--primary" to="/app/dashboard">{content.actions.openSpace}</Link> : <a className="landing-button landing-button--primary" href="#demo">{content.actions.demo}<ArrowRight aria-hidden="true" size={18} /></a>}
           {!authenticated && <Link className="landing-button landing-button--secondary" to="/login" onClick={() => onLogin("landing_hero")}>{content.actions.login}</Link>}
           <a className="landing-button landing-button--secondary" href="#que-incluye">{content.actions.included}</a>
         </div>
@@ -115,7 +111,7 @@ export function LandingIncluded({ content }: { content: LandingContent }) {
 
 export function LandingShowcase({ content }: { content: LandingContent }) {
   return (
-    <section className="landing-section landing-section--showcase" aria-labelledby="landing-showcase-title">
+    <section id="demo" className="landing-section landing-section--showcase" aria-labelledby="landing-showcase-title">
       <div className="landing-shell landing-section__intro landing-section__intro--center">
         <p className="landing-eyebrow">{content.showcase.eyebrow}</p>
         <h2 id="landing-showcase-title">{content.showcase.title}</h2>

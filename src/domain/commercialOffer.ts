@@ -8,13 +8,13 @@ export const FREE_FEATURES = [
   "habits",
   "daily_plan",
   "dashboard",
+  "finance",
+  "advanced_progress_analysis",
+  "personalized_recommendations",
 ] as const;
 
 export const PREMIUM_FEATURES = [
   "fitness_and_nutrition",
-  "finance",
-  "advanced_progress_analysis",
-  "personalized_recommendations",
 ] as const;
 
 export type FreeCommercialFeature = typeof FREE_FEATURES[number];

@@ -56,6 +56,13 @@ export class E2EAuthRepository implements AuthRepository {
     const isAdmin = Boolean(params?.has("e2e-admin") || (typeof window !== "undefined" && window.sessionStorage.getItem("mbv-e2e-admin") === "1"));
     const requestedAccess = params?.get("e2e-access")
       ?? (typeof window !== "undefined" ? window.sessionStorage.getItem("mbv-e2e-access") : null);
+    if ((requestedAccess === "free" || requestedAccess === "trial_expired") && !isAdmin) {
+      if (typeof window !== "undefined") window.sessionStorage.setItem("mbv-e2e-access", requestedAccess);
+      return {
+        ...access, accessStatus: requestedAccess, subscriptionStatus: "none" as const,
+        planInterval: null, premiumSource: null, currentPeriodStartsAt: null, currentPeriodEndsAt: null, nextPaymentAt: null,
+      } satisfies UserAccess;
+    }
     const isLegacyTrial = requestedAccess === "trial";
     const isRewardTrial = requestedAccess === "reward-trial";
     if (typeof window !== "undefined") {

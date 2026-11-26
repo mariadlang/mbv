@@ -111,32 +111,18 @@ describe("oferta comercial de la landing", () => {
     vi.restoreAllMocks();
   });
 
-  it("mantiene el contrato bilingüe de Gratis, Premium y la recompensa de constancia", () => {
+  it("mantiene el contrato bilingüe de Gratis, Premium y la prueba al registrarse", () => {
     const { es, en } = landingContent;
 
     expect(es.actions).toMatchObject({ start: "Empieza gratis", login: "Iniciar sesión", included: "Ver qué incluye" });
     expect(es.pricing).toMatchObject({ freePrice: "USD 0", monthlyPrice: "USD 2,99 / mes", annualPrice: "USD 29,99 / año" });
-    expect(es.pricing.freeIncludes).toEqual(["Visión", "Metas", "Hábitos y registro", "Mi día", "Dashboard"]);
-    expect(es.pricing.premiumIncludes.map(({ title }) => title)).toEqual([
-      "Todo lo incluido en Gratis",
-      "Fitness y alimentación",
-      "Finanzas",
-      "Análisis avanzado del progreso",
-      "Recomendaciones para ti",
-    ]);
-    expect(es.reward).toMatchObject({
-      titleLines: ["Tu constancia", "tiene recompensa"],
-      descriptionLines: ["Usa My Best Version durante 30 días consecutivos", "y recibe 30 días Premium gratis."],
-      cta: "Empezar gratis",
-      note: "Para sumar un día, guarda al menos una acción en Visión, Metas, Hábitos o Mi día.",
-    });
-    expect(es.reward.facts.map(({ lines }) => lines)).toEqual([
-      ["30 días", "consecutivos"],
-      ["30 días", "Premium"],
-      ["Sin costo"],
-    ]);
-    expect(JSON.stringify({ promo: es.promo, reward: es.reward, faq: es.faq })).not.toMatch(/equipo|alerta|activaci[oó]n/i);
-    expect(JSON.stringify(es)).not.toMatch(/15 días|30,99|con IA|planificación de (?:1|3|5) (?:año|años|meses)/i);
+    expect(es.pricing.freeIncludes).toEqual(expect.arrayContaining(["Finanzas", "Análisis avanzado del progreso", "Recomendaciones para ti"]));
+    expect(es.pricing.premiumIncludes.map(({ title }) => title)).toEqual(["Todo lo incluido en Gratis", "Alimentación", "Entrenamiento"]);
+    for (const content of [es, en]) {
+      expect(content.comparison.rows.filter(row => !row.free && row.premium)).toHaveLength(2);
+      expect(content.promo).toMatch(/30/);
+      expect(JSON.stringify(content)).not.toMatch(/consecutiv|waitlist|lista de espera|recompensa/i);
+    }
     expect(en.pricing.annualPrice).toBe("USD 29.99 / year");
     expect(JSON.stringify({ promo: en.promo, reward: en.reward, faq: en.faq })).not.toMatch(/team|alert|activation/i);
     expect(JSON.stringify(en)).not.toMatch(/15-day trial|30\.99|AI recommendations|(?:one|three|five)-(?:month|year) planning/i);
@@ -149,13 +135,13 @@ describe("oferta comercial de la landing", () => {
     expect(es.benefits.items).toHaveLength(5);
     expect(es.how.steps).toHaveLength(4);
     expect(es.included.items).toHaveLength(6);
-    expect(es.included.secondaryItems.map(({ title }) => title)).toEqual(["Alimentación", "Entrenamiento", "Finanzas"]);
+    expect(es.included.secondaryItems.map(({ title }) => title)).toEqual(["Alimentación", "Entrenamiento"]);
     expect(es.showcase.moments.map(({ id }) => id)).toEqual(["today", "planning", "wellbeing", "progress"]);
     expect(en.showcase.moments).toHaveLength(4);
     expect(JSON.stringify(en.showcase)).not.toMatch(/Elige qué hacer hoy|Vista de ejemplo|Reconoce lo que avanzaste/);
   });
 
-  it("inserta una sola invitación después del header y antes del hero sin reemplazar la promoción", async () => {
+  it("presenta la demo inmediatamente después del hero y retira la lista de espera", async () => {
     vi.stubGlobal("IntersectionObserver", IntersectionObserverStub);
     const view = render(
       <I18nProvider>
@@ -167,15 +153,11 @@ describe("oferta comercial de la landing", () => {
       </I18nProvider>,
     );
 
-    await waitFor(() => expect(view.container.querySelector(".landing-launch-invitation")).toBeTruthy());
-    const header = view.container.querySelector(".landing-header");
-    const invitation = view.container.querySelector(".landing-launch-invitation")!;
-    const hero = view.container.querySelector(".landing-hero");
-    expect(header).toBeTruthy();
-    expect(hero).toBeTruthy();
+    const hero = view.container.querySelector(".landing-hero")!;
+    expect(view.container.querySelector(".landing-launch-invitation")).toBeNull();
     expect(view.container.querySelectorAll(".landing-promo")).toHaveLength(1);
-    expect(header!.compareDocumentPosition(invitation) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(invitation.compareDocumentPosition(hero!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(hero as HTMLElement).getByRole("link", { name: "Ver cómo funciona" }).getAttribute("href")).toBe("#demo");
+    expect(hero.nextElementSibling?.id).toBe("demo");
   });
 
   it("renderiza una sola recompensa accesible y conserva el CTA anónimo", () => {
@@ -186,10 +168,10 @@ describe("oferta comercial de la landing", () => {
       </MemoryRouter>,
     );
 
-    const reward = within(view.getByRole("region", { name: "Tu constancia tiene recompensa" }));
-    expect(reward.getByText("Usa My Best Version durante 30 días consecutivos")).toBeTruthy();
-    expect(reward.getByText("y recibe 30 días Premium gratis.")).toBeTruthy();
-    expect(reward.getByText("Para sumar un día, guarda al menos una acción en Visión, Metas, Hábitos o Mi día.")).toBeTruthy();
+    const reward = within(view.getByRole("region", { name: "Prueba Premium durante 30 días" }));
+    expect(reward.getByText("Tu prueba de Premium empieza automáticamente al crear tu cuenta y dura 30 días.")).toBeTruthy();
+    expect(reward.getByText("Premium añade Alimentación y Entrenamiento a todo lo incluido en Gratis.")).toBeTruthy();
+    expect(reward.getByText("Al terminar la prueba, continúas en Gratis salvo que elijas comprar Premium.")).toBeTruthy();
     expect(reward.queryByRole("listitem", { name: /equipo|alerta|activación/i })).toBeNull();
     expect(reward.getAllByRole("listitem")).toHaveLength(3);
 

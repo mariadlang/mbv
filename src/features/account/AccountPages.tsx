@@ -61,8 +61,8 @@ function clearPendingAuthDestination() {
   try { window.localStorage.removeItem(PENDING_AUTH_DESTINATION_KEY); } catch { /* Storage can be unavailable. */ }
 }
 
-const freeCapabilityKeys = ["free.capability.vision", "free.capability.goals", "free.capability.habits", "free.capability.today", "free.capability.dashboard"] satisfies MessageKey[];
-const premiumCapabilityKeys = ["premium.capability.included", "premium.capability.fitness", "premium.capability.finances", "premium.capability.analysis", "premium.capability.recommendations"] satisfies MessageKey[];
+const freeCapabilityKeys = ["free.capability.vision", "free.capability.goals", "free.capability.habits", "free.capability.today", "free.capability.dashboard", "trial.capability.finances", "premium.capability.analysis", "premium.capability.recommendations"] satisfies MessageKey[];
+const premiumCapabilityKeys = ["premium.capability.included", "premium.capability.fitness"] satisfies MessageKey[];
 const rewardFacts = [
   { key: "trial.reward.streak", Icon: CalendarDays },
   { key: "trial.reward.premium", Icon: Crown },

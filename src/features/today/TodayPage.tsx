@@ -49,7 +49,7 @@ function habitRecurrence(days: number[], oneOffDate?: string): HabitRecurrence {
   return "custom";
 }
 
-export function TodayPage({ planner, onQuickCapture, onNeedHelp }: { planner: PlannerController; onQuickCapture: (defaults: QuickCaptureDefaults) => void; onNeedHelp: () => void }) {
+export function TodayPage({ planner, healthAvailable, onQuickCapture, onNeedHelp }: { planner: PlannerController; healthAvailable: boolean; onQuickCapture: (defaults: QuickCaptureDefaults) => void; onNeedHelp: () => void }) {
   const { m, formatDate, formatNumber, formatPlural } = useI18n();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -87,8 +87,8 @@ export function TodayPage({ planner, onQuickCapture, onNeedHelp }: { planner: Pl
   const weekDateKeys = weekDates.map(toLocalDateKey);
   const weekReviewKey = getReviewPeriodKey("weekly", today, snapshot.profile?.weekStartsOn ?? 1);
   const completedWeeklyReview = snapshot.reviews.find((review) => review.type === "weekly" && review.periodKey === weekReviewKey && review.status === "completed");
-  const todayWorkout = snapshot.workoutLogs.find((item) => item.date === todayKey);
-  const todayNutrition = snapshot.nutritionLogs.find((item) => item.date === todayKey);
+  const todayWorkout = healthAvailable ? snapshot.workoutLogs.find((item) => item.date === todayKey) : undefined;
+  const todayNutrition = healthAvailable ? snapshot.nutritionLogs.find((item) => item.date === todayKey) : undefined;
   const todayEvents = snapshot.events.filter((item) => item.status !== "cancelled" && item.startDate <= todayKey && (item.endDate ?? item.startDate) >= todayKey);
   const todayExternalEvents = calendarIntegration.events.filter((item) => calendarEventOccursOnDate(item, todayKey) && (!item.localEventId || !todayEvents.some((local) => local.id === item.localEventId)));
   function openDayComposer(kind: DayComposerKind, itemId?: string) {
@@ -128,6 +128,7 @@ export function TodayPage({ planner, onQuickCapture, onNeedHelp }: { planner: Pl
 
   const saveDayItem = async (event?: FormEvent) => {
     event?.preventDefault();
+    if (!healthAvailable && (dayComposer?.kind === "meal" || dayComposer?.kind === "workout")) return false;
     if (!dayComposer || dayComposer.title.trim().length < 2 || (dayComposer.kind === "habit" && dayComposer.habitRecurrence === "custom" && !dayComposer.scheduledDays.length)) return false;
     const currentEvent = dayComposer.kind === "event" && dayComposer.id ? snapshot.events.find((item) => item.id === dayComposer.id) : undefined;
     const eventStartDate = currentEvent?.startDate ?? todayKey;
@@ -183,16 +184,14 @@ export function TodayPage({ planner, onQuickCapture, onNeedHelp }: { planner: Pl
   const timelineFilters: Array<[TimelineFilter, string]> = [
     ["all", m("today.timeline.filter.all")],
     ["tasks", m("today.timeline.filter.tasks")],
-    ["training", m("today.timeline.filter.training")],
-    ["meals", m("today.timeline.filter.meals")],
+    ...(healthAvailable ? [["training", m("today.timeline.filter.training")], ["meals", m("today.timeline.filter.meals")]] as Array<[TimelineFilter, string]> : []),
     ["events", m("today.timeline.filter.events")],
   ];
   const timelineComposerKinds: Array<[DayComposerKind, string]> = [
     ["task", m("today.timeline.add.task")],
     ["priority", m("today.timeline.add.priority")],
     ["habit", m("today.timeline.add.habit")],
-    ["workout", m("today.timeline.add.workout")],
-    ["meal", m("today.timeline.add.meal")],
+    ...(healthAvailable ? [["workout", m("today.timeline.add.workout")], ["meal", m("today.timeline.add.meal")]] as Array<[DayComposerKind, string]> : []),
     ["event", m("today.timeline.add.event")],
   ];
   const saveIntention = async () => { const saved = await operation.run(() => planner.updateDailyIntention(intention)); if (saved) { intentionGuard.markSaved(); setIntentionEditing(false); } return saved; };
@@ -243,7 +242,7 @@ export function TodayPage({ planner, onQuickCapture, onNeedHelp }: { planner: Pl
       <Card className="day-timeline-card">
         <header><h2>{m("today.timeline.title")}</h2><button type="button" className="today-text-action" onClick={() => onQuickCapture({ source: "today", date: todayKey })}><Plus size={15} /> {m("today.timeline.add")}</button></header>
         <Tabs id="today-timeline-filters" ariaLabel={m("today.timeline.filterAria")} items={timelineFilters.map(([id, label]) => ({ id, label }))} value={timelineFilter} onChange={setTimelineFilter} panelId="today-timeline-panel" className="timeline-filters" />
-        {dayComposer && <fieldset className="editorial-day-composer-fieldset" disabled={operation.busy}><DayComposerForm draft={dayComposer} error={dayComposerError} goals={snapshot.goals} projects={snapshot.projects} onChange={setDayComposer} onSubmit={saveDayItem} onClose={() => navigation.request(() => setDayComposer(null))} /></fieldset>}
+        {dayComposer && (healthAvailable || (dayComposer.kind !== "meal" && dayComposer.kind !== "workout")) && <fieldset className="editorial-day-composer-fieldset" disabled={operation.busy}><DayComposerForm draft={dayComposer} error={dayComposerError} goals={snapshot.goals} projects={snapshot.projects} onChange={setDayComposer} onSubmit={saveDayItem} onClose={() => navigation.request(() => setDayComposer(null))} /></fieldset>}
         <div id="today-timeline-panel" role="tabpanel" aria-labelledby={`today-timeline-filters-${timelineFilter}-tab`}>{visibleTimeline.length ? <div className="day-timeline-list">{(minimumMode ? visibleTimeline.slice(0, 1) : visibleTimeline).map((item) => <article key={`${item.type}-${item.id}`}><span className={`timeline-kind timeline-kind--${item.type}`}>{item.type === "tasks" ? <Check size={17} /> : item.type === "training" ? <Dumbbell size={17} /> : item.type === "meals" ? <Utensils size={17} /> : <CalendarDays size={17} />}</span><div><strong className={item.completed ? "is-complete" : ""} data-no-translate="true">{item.title}</strong><small data-no-translate="true">{item.detail}</small></div>{item.action}</article>)}</div> : <div className="today-timeline-empty"><CalendarDays size={20} aria-hidden="true" /><p>{m("today.timeline.empty")}</p></div>}</div>
         <div className="today-timeline-add-menu" aria-label={m("today.timeline.addMenuAria")}>{timelineComposerKinds.map(([kind, label]) => <button type="button" key={kind} onClick={() => kind === "task" ? onQuickCapture({ source: "today", date: todayKey }) : kind === "priority" ? onQuickCapture({ source: "today", date: todayKey, focusPriority: 1 }) : openDayComposer(kind)}><Plus size={14} /> {label}</button>)}</div>
       </Card>
@@ -274,7 +273,7 @@ export function TodayPage({ planner, onQuickCapture, onNeedHelp }: { planner: Pl
     </section>
 
     {!minimumMode && <section className="today-closing-grid">
-      <div id="today-meals"><MealDayCard key={todayKey} planner={planner} date={todayKey} daily /></div>
+      {healthAvailable && <div id="today-meals"><MealDayCard key={todayKey} planner={planner} date={todayKey} daily /></div>}
       {todayWorkout && <Card className="today-nutrition-card"><header><h2>{m("today.wellbeing.title")}</h2><Link to={`/app/health?date=${todayKey}&section=training`}>{m("today.wellbeing.detail")} <ChevronRight size={15} /></Link></header><p><Dumbbell size={16} /><span data-no-translate={todayWorkout.name || todayWorkout.goal ? "true" : undefined}>{todayWorkout.name ?? todayWorkout.goal ?? m("today.wellbeing.workoutFallback")}</span>{todayWorkout.durationMinutes ? ` · ${formatNumber(todayWorkout.durationMinutes)} ${m("today.unit.minuteShort")}` : ""}</p></Card>}
 
       <Card className="daily-close-card"><header><div><h2>{m("today.close.title")}</h2><p>{m("today.close.when")}</p></div><Sparkles size={22} /></header><form onSubmit={saveClose}><label><span>{m("today.close.advanced")}</span><textarea disabled={operation.busy} rows={3} value={advancedToday} onChange={(event) => { setAdvancedToday(event.target.value); setCloseSaved(false); }} placeholder={m("today.close.placeholder")} translate="no" data-no-translate="true" /></label><label><span>{m("today.close.remember")}</span><textarea disabled={operation.busy} rows={3} value={rememberToday} onChange={(event) => { setRememberToday(event.target.value); setCloseSaved(false); }} placeholder={m("today.close.placeholder")} translate="no" data-no-translate="true" /></label><Button type="submit" disabled={operation.busy || (!advancedToday.trim() && !rememberToday.trim()) || closeSaved}><Save size={16} /> {dailyCloseEntry ? m("today.close.update") : m("today.close.create")}</Button>{closeSaved && <small role="status">{m("today.close.saved")}</small>}</form></Card>

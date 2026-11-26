@@ -27,13 +27,13 @@ const task = (id: string, date = "2026-10-05", time?: string, estimatedMinutes?:
   id, title: id, date, time, estimatedMinutes, priority: "medium", status: "planned", createdAt: stamp, updatedAt: stamp,
 });
 
-function renderWeek(snapshot: PlannerSnapshot, anchorDate = new Date("2026-10-05T12:00:00")) {
+function renderWeek(snapshot: PlannerSnapshot, anchorDate = new Date("2026-10-05T12:00:00"), accountAccess = access) {
   const onEditTask = vi.fn();
   const updateTask = vi.fn().mockResolvedValue(snapshot);
   const toggleTask = vi.fn().mockResolvedValue(snapshot);
   const planner = { snapshot, saving: false, updateTask, toggleTask } as unknown as PlannerController;
   const view = render(<I18nProvider><MemoryRouter initialEntries={["/app/planning/weekly"]}>
-    <WeeklyPlanView planner={planner} access={access} anchorDate={anchorDate} todayKey="2026-10-05" onAnchorDateChange={vi.fn()} onBack={vi.fn()} onEditTask={onEditTask} onQuickCapture={vi.fn()} />
+    <WeeklyPlanView planner={planner} access={accountAccess} anchorDate={anchorDate} todayKey="2026-10-05" onAnchorDateChange={vi.fn()} onBack={vi.fn()} onEditTask={onEditTask} onQuickCapture={vi.fn()} />
   </MemoryRouter></I18nProvider>);
   return { ...view, onEditTask, updateTask, toggleTask };
 }
@@ -119,7 +119,12 @@ describe("weekly overview", () => {
     snapshot.habits = [{ id: "habit", name: "Leer con calma", type: "boolean", scheduledDays: [1], target: 1, unit: "vez", status: "active", createdAt: stamp, updatedAt: stamp }];
     snapshot.workoutLogs = [{ id: "workout", date: "2026-10-05", weekKey: "2026-W41", name: "Movimiento suave", exercises: [], createdAt: stamp, updatedAt: stamp }];
     snapshot.nutritionLogs = [{ id: "meal-plan", date: "2026-10-05", meals: [{ id: "meal", name: "Desayuno preparado" }], createdAt: stamp, updatedAt: stamp }];
-    const view = renderWeek(snapshot);
+    const free = renderWeek(snapshot);
+    expect(free.queryByText("Movimiento suave")).toBeNull();
+    expect(free.queryByText("Desayuno preparado")).toBeNull();
+    expect(free.getByText("Leer con calma")).toBeTruthy();
+    free.unmount();
+    const view = renderWeek(snapshot, undefined, { ...access, accessStatus: "trial_active", trialEndsAt: "2026-11-01T00:00:00Z" });
     const monday = view.container.querySelector("#weekly-day-2026-10-05") as HTMLElement;
     expect(within(monday).getByText("Leer con calma")).toBeTruthy();
     expect(within(monday).getByRole("link", { name: "Movimiento suave" }).getAttribute("href")).toBe("/app/health?section=training&date=2026-10-05");

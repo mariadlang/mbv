@@ -12,7 +12,7 @@ import { Modal } from "@/src/components/ui/Modal";
 import { Onboarding } from "@/src/features/onboarding/Onboarding";
 import { BrandMark } from "@/src/components/ui/BrandMark";
 import { AccountProvider, useAccount } from "@/src/hooks/useAccount";
-import { accessLabel } from "@/src/domain/access";
+import { accessLabel, canAccessFeature } from "@/src/domain/access";
 import { ForgotPasswordPage, LandingPage, LoginPage, SignupPage, TrialPage, UpgradePage, VerifyEmailPage } from "@/src/features/account/AccountPages";
 import { AiPrivacyPage, CookiesPage, DataDeletionPage, DataPolicyPage, LegalCenterPage, LegalNoticesPage, LegalPrivacyPage, PaymentsPage, PqrPage, PrivacyCenterPage, PrivacyPage, ProviderInfoPage, RetractPage, SecurityPage, TermsPage } from "@/src/features/legal/LegalPages";
 import { CookieConsentProvider } from "@/src/features/legal/CookieConsent";
@@ -251,7 +251,7 @@ function ProtectedPlannerApp() {
             <Route path="/app/planning/long-term" element={<Navigate to="/app/planning" replace />} />
             <Route path="/app/planning/monthly" element={<Navigate to="/app/planning" replace />} />
             <Route path="/app/planning/weekly" element={<PlanningPage planner={planner} access={account.access} initialView="week" onQuickCapture={openQuickCapture} />} />
-            <Route path="/app/today" element={<TodayPage planner={planner} onQuickCapture={openQuickCapture} onNeedHelp={() => { setHelpMode(null); setHelpOpen(true); }} />} />
+            <Route path="/app/today" element={<TodayPage healthAvailable={canAccessFeature(account.access, "fitness_and_nutrition")} planner={planner} onQuickCapture={openQuickCapture} onNeedHelp={() => { setHelpMode(null); setHelpOpen(true); }} />} />
             <Route path="/app/tasks" element={<TasksPage planner={planner} access={account.access} onQuickCapture={openQuickCapture} />} />
             <Route path="/app/habits" element={<HabitsErrorBoundary><HabitsPage planner={planner} access={account.access} /></HabitsErrorBoundary>} />
             <Route path="/app/challenges" element={<Navigate to="/app/life-hub?tab=challenges" replace />} />

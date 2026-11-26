@@ -41,6 +41,7 @@ export interface LandingContent {
   navigation: Array<{ id: "como-funciona" | "que-incluye" | "beneficios" | "planes" | "faq"; label: string }>;
   actions: {
     start: string;
+    demo: string;
     login: string;
     included: string;
     openSpace: string;
@@ -117,7 +118,7 @@ export interface LandingContent {
 
 const es: LandingContent = {
   language: "es",
-  promo: "Usa My Best Version durante 30 días consecutivos y recibe 30 días Premium gratis",
+  promo: "Tu prueba de Premium empieza automáticamente al crear tu cuenta y dura 30 días.",
   navigation: [
     { id: "como-funciona", label: "Cómo funciona" },
     { id: "que-incluye", label: "Qué incluye" },
@@ -127,6 +128,7 @@ const es: LandingContent = {
   ],
   actions: {
     start: "Empieza gratis",
+    demo: "Ver cómo funciona",
     login: "Iniciar sesión",
     included: "Ver qué incluye",
     openSpace: "Ir a mi espacio",
@@ -140,7 +142,7 @@ const es: LandingContent = {
     accent: "empieza aquí",
     paragraphs: [
       "Ordena tus planes, elige lo importante y encuentra tu siguiente paso para hoy. Un espacio para dar forma a tus metas, organizar tus tareas y reconocer tus avances a tu ritmo.",
-      "Empieza con Gratis y construye una práctica personal que puedas sostener a tu ritmo.",
+      "Al crear tu cuenta, también puedes probar Alimentación y Entrenamiento gratis durante 30 días.",
     ],
     trust: "Gratis · USD 0 · Sin tarjeta",
     visualAlt: "Vista de ejemplo de Mi día con tres prioridades y tareas organizadas",
@@ -207,7 +209,6 @@ const es: LandingContent = {
     secondaryItems: [
       { title: "Alimentación", description: "Registra y consulta tus comidas por día.", icon: "leaf" },
       { title: "Entrenamiento", description: "Registra sesiones de fuerza, cardio o deporte por fecha.", icon: "fitness" },
-      { title: "Finanzas", description: "Reúne cuentas, movimientos y presupuestos para revisar tus finanzas personales.", icon: "wallet" },
     ],
   },
   showcase: {
@@ -226,13 +227,11 @@ const es: LandingContent = {
   premium: {
     eyebrow: "MÁS HERRAMIENTAS, CUANDO LAS QUIERAS",
     title: "Premium amplía tu experiencia",
-    description: "Conserva todo lo incluido en Gratis y suma cuatro espacios para cuidar más áreas de tu vida.",
+    description: "Premium añade Alimentación y Entrenamiento a todo lo incluido en Gratis.",
     availableLabel: "Premium",
     items: [
-      { title: "Fitness y alimentación", description: "Registra entrenamientos, comidas y medidas dentro de tu espacio personal.", detail: "Tus registros permanecen bajo tu control y no sustituyen orientación profesional.", icon: "fitness" },
-      { title: "Finanzas", description: "Organiza cuentas, movimientos, presupuestos, fondos y metas financieras.", detail: "My Best Version no se conecta a tus bancos ni ofrece asesoría financiera.", icon: "wallet" },
-      { title: "Análisis avanzado del progreso", description: "Profundiza en patrones y tendencias para entender mejor tu recorrido.", detail: "Usa señales de tu propio registro para ayudarte a revisar y ajustar.", icon: "chart" },
-      { title: "Recomendaciones para ti", description: "Recibe sugerencias relevantes según tu progreso y lo que decides registrar.", detail: "Tú conservas el criterio y la decisión final sobre cada sugerencia.", icon: "sparkles" },
+      { title: "Alimentación", description: "Registra y consulta tus comidas por día.", detail: "", icon: "leaf" },
+      { title: "Entrenamiento", description: "Registra sesiones de fuerza, cardio o deporte por fecha.", detail: "", icon: "fitness" },
     ],
   },
   pricing: {
@@ -244,10 +243,10 @@ const es: LandingContent = {
     freePeriod: "sin vencimiento",
     freeDescription: "Empieza con las herramientas esenciales y conoce tu propia forma de avanzar.",
     freeIncludesLabel: "Incluye",
-    freeIncludes: ["Visión", "Metas", "Hábitos y registro", "Mi día", "Dashboard"],
+    freeIncludes: ["Visión", "Metas", "Hábitos y registro", "Mi día", "Dashboard", "Finanzas", "Análisis avanzado del progreso", "Recomendaciones para ti"],
     freeTrust: "Sin tarjeta · Sin cobros automáticos",
     premiumName: "Premium",
-    premiumDescription: "Todo lo de Gratis, más herramientas para bienestar, finanzas y una lectura más profunda de tu progreso.",
+    premiumDescription: "Premium añade Alimentación y Entrenamiento a todo lo incluido en Gratis.",
     monthlyLabel: "Premium mensual",
     annualLabel: "Premium anual",
     monthlyPrice: offerPrice("monthly", "es"),
@@ -255,10 +254,8 @@ const es: LandingContent = {
     premiumIncludesLabel: "Incluye",
     premiumIncludes: [
       { title: "Todo lo incluido en Gratis" },
-      { title: "Fitness y alimentación" },
-      { title: "Finanzas" },
-      { title: "Análisis avanzado del progreso" },
-      { title: "Recomendaciones para ti" },
+      { title: "Alimentación" },
+      { title: "Entrenamiento" },
     ],
     checkoutNote: "El pago se realiza en Mercado Pago. Volver del checkout no activa Premium automáticamente; el acceso sólo cambia cuando el estado del pago queda confirmado.",
   },
@@ -275,25 +272,23 @@ const es: LandingContent = {
       { feature: "Hábitos y registro", free: true, premium: true },
       { feature: "Mi día", free: true, premium: true },
       { feature: "Dashboard", free: true, premium: true },
-      { feature: "Fitness y alimentación", free: false, premium: true },
-      { feature: "Finanzas", free: false, premium: true },
-      { feature: "Análisis avanzado del progreso", free: false, premium: true },
-      { feature: "Recomendaciones para ti", free: false, premium: true },
+      { feature: "Alimentación", free: false, premium: true },
+      { feature: "Entrenamiento", free: false, premium: true },
+      { feature: "Finanzas", free: true, premium: true },
+      { feature: "Análisis avanzado del progreso", free: true, premium: true },
+      { feature: "Recomendaciones para ti", free: true, premium: true },
     ],
   },
   reward: {
-    titleLines: ["Tu constancia", "tiene recompensa"],
-    descriptionLines: [
-      "Usa My Best Version durante 30 días consecutivos",
-      "y recibe 30 días Premium gratis.",
-    ],
+    titleLines: ["Prueba Premium", "durante 30 días"],
+    descriptionLines: ["Tu prueba de Premium empieza automáticamente al crear tu cuenta y dura 30 días.", "Premium añade Alimentación y Entrenamiento a todo lo incluido en Gratis."],
     cta: "Empezar gratis",
     facts: [
-      { icon: "calendar", lines: ["30 días", "consecutivos"] },
-      { icon: "crown", lines: ["30 días", "Premium"] },
-      { icon: "heart", lines: ["Sin costo"] },
+      { icon: "calendar", lines: ["Desde el registro"] },
+      { icon: "crown", lines: ["30 días Premium"] },
+      { icon: "heart", lines: ["Sin tarjeta"] },
     ],
-    note: "Para sumar un día, guarda al menos una acción en Visión, Metas, Hábitos o Mi día.",
+    note: "Al terminar la prueba, continúas en Gratis salvo que elijas comprar Premium.",
   },
   finalCta: {
     eyebrow: "TU PROCESO PUEDE EMPEZAR HOY",
@@ -303,16 +298,14 @@ const es: LandingContent = {
   faq: {
     eyebrow: "PREGUNTAS FRECUENTES",
     title: "Todo claro antes de empezar",
-    description: "Precios, funciones y recompensa explicados sin letra pequeña.",
+    description: "Funciones, precios y condiciones de la prueba.",
     items: [
       { question: "¿Gratis tiene límite de tiempo?", answer: "No. El plan Gratis cuesta USD 0 y no vence. Incluye Visión, Metas, Hábitos y registro, Mi día y Dashboard." },
       { question: "¿Necesito tarjeta para empezar?", answer: "No. Puedes crear tu cuenta Gratis sin registrar una tarjeta ni un método de pago." },
-      { question: "¿Qué incluye Premium?", answer: "Premium incluye todo lo de Gratis y añade Fitness y alimentación, Finanzas, Análisis avanzado del progreso y Recomendaciones para ti." },
+      { question: "¿Qué incluye Premium?", answer: "Premium añade Alimentación y Entrenamiento a todo lo incluido en Gratis." },
       { question: "¿Cuánto cuesta Premium?", answer: "Premium cuesta USD 2,99 al mes o USD 29,99 al año. Tú eliges la modalidad antes de salir al checkout." },
-      { question: "¿Cómo funciona la recompensa de 30 días?", answer: "Usa My Best Version durante 30 días consecutivos y recibe 30 días Premium gratis. Para sumar un día, guarda al menos una acción en Visión, Metas, Hábitos o Mi día." },
-      { question: "¿Qué cuenta como un día de uso?", answer: "Cuenta una fecha en la que, con tu sesión iniciada, guardas una acción real: crear o actualizar tu Visión o una Meta, registrar un Hábito, o crear, actualizar o completar una acción con fecha en Mi día. Abrir la app o visitar la landing no cuenta." },
-      { question: "¿Qué pasa si interrumpo la continuidad?", answer: "Tus datos y avances permanecen. La secuencia actual vuelve a empezar con tu siguiente día válido; varios registros el mismo día siguen contando como una sola fecha." },
-      { question: "¿Los 30 días Premium se renuevan automáticamente?", answer: "No. La recompensa no registra un cobro automático. Al terminar, puedes seguir con Gratis o comprar Premium mensual o anual." },
+      { question: "¿Cuándo empieza mi prueba?", answer: "Tu prueba de Premium empieza automáticamente al crear tu cuenta y dura 30 días." },
+      { question: "¿Qué pasa al terminar la prueba?", answer: "Al terminar la prueba, continúas en Gratis salvo que elijas comprar Premium." },
       { question: "¿Cómo compro Premium?", answer: "Elige Comprar mensual o Comprar anual. El pago ocurre en Mercado Pago y el acceso se actualiza sólo después de que su estado queda confirmado.", checkout: true },
       { question: "¿Cómo funcionan la renovación y la cancelación?", answer: "Cuando la contratación está habilitada, Mercado Pago crea una suscripción automática con el intervalo que elegiste. Cada nuevo período requiere un pago confirmado. Puedes consultar fechas y estado en Mi plan y solicitar la cancelación desde la sección de Suscripciones y pagos; una cancelación programada conserva el acceso hasta el final del período ya pagado." },
       { question: "¿Mis registros se sincronizan entre dispositivos?", answer: "No. El contenido detallado de tu espacio permanece guardado localmente en el navegador de este dispositivo." },
@@ -346,7 +339,7 @@ const es: LandingContent = {
 const en: LandingContent = {
   ...es,
   language: "en",
-  promo: "Use My Best Version for 30 consecutive days and receive 30 Premium days free",
+  promo: "Your 30-day Premium trial starts automatically when you create your account.",
   navigation: [
     { id: "como-funciona", label: "How it works" },
     { id: "que-incluye", label: "What's included" },
@@ -356,6 +349,7 @@ const en: LandingContent = {
   ],
   actions: {
     start: "Start for free",
+    demo: "See how it works",
     login: "Sign in",
     included: "See what's included",
     openSpace: "Open my space",
@@ -367,7 +361,7 @@ const en: LandingContent = {
     eyebrow: "VISION · GOALS · HABITS · YOUR DAY",
     title: "Your best version",
     accent: "starts here",
-    paragraphs: ["Organize your plans, choose what matters and find your next step for today. A space to shape your goals, organize your tasks and recognize your progress at your own pace.", "Start with Free and build a personal practice you can sustain at your own pace."],
+    paragraphs: ["Organize your plans, choose what matters and find your next step for today. A space to shape your goals, organize your tasks and recognize your progress at your own pace.", "When you create your account, you can also try Nutrition and Training free for 30 days."],
     trust: "Free · USD 0 · No card",
     visualAlt: "Example My Day view with three priorities and organized tasks",
   },
@@ -423,7 +417,6 @@ const en: LandingContent = {
     secondaryItems: [
       { title: "Nutrition", description: "Log and review your meals by day.", icon: "leaf" },
       { title: "Training", description: "Log strength, cardio or sports sessions by date.", icon: "fitness" },
-      { title: "Finances", description: "Bring together accounts, transactions and budgets to review your personal finances.", icon: "wallet" },
     ],
   },
   showcase: {
@@ -442,13 +435,11 @@ const en: LandingContent = {
   premium: {
     eyebrow: "MORE TOOLS, WHEN YOU WANT THEM",
     title: "Premium expands your experience",
-    description: "Keep everything included in Free and add four spaces for more areas of life.",
+    description: "Premium adds Nutrition and Training to everything in Free.",
     availableLabel: "Premium",
     items: [
-      { title: "Fitness and nutrition", description: "Log workouts, meals and measurements inside your personal space.", detail: "Your records stay under your control and do not replace professional guidance.", icon: "fitness" },
-      { title: "Finances", description: "Organize accounts, transactions, budgets, funds and financial goals.", detail: "My Best Version does not connect to your bank or provide financial advice.", icon: "wallet" },
-      { title: "Advanced progress analysis", description: "Go deeper into patterns and trends to understand your journey.", detail: "Use signals from your own records to support review and adjustment.", icon: "chart" },
-      { title: "Recommendations for you", description: "Receive relevant suggestions based on your progress and what you choose to record.", detail: "You keep the final judgment and decision over every suggestion.", icon: "sparkles" },
+      { title: "Nutrition", description: "Log and review your meals by day.", detail: "", icon: "leaf" },
+      { title: "Training", description: "Log strength, cardio or sports sessions by date.", detail: "", icon: "fitness" },
     ],
   },
   pricing: {
@@ -460,10 +451,10 @@ const en: LandingContent = {
     freePeriod: "no expiration",
     freeDescription: "Start with the essential tools and discover your own way forward.",
     freeIncludesLabel: "Includes",
-    freeIncludes: ["Vision", "Goals", "Habits and logs", "My Day", "Dashboard"],
+    freeIncludes: ["Vision", "Goals", "Habits and logs", "My Day", "Dashboard", "Finances", "Advanced progress analysis", "Recommendations for you"],
     freeTrust: "No card · No automatic charges",
     premiumName: "Premium",
-    premiumDescription: "Everything in Free, plus tools for wellbeing, finances and a deeper view of your progress.",
+    premiumDescription: "Premium adds Nutrition and Training to everything in Free.",
     monthlyLabel: "Monthly Premium",
     annualLabel: "Annual Premium",
     monthlyPrice: offerPrice("monthly", "en"),
@@ -471,10 +462,8 @@ const en: LandingContent = {
     premiumIncludesLabel: "Includes",
     premiumIncludes: [
       { title: "Everything included in Free" },
-      { title: "Fitness and nutrition" },
-      { title: "Finances" },
-      { title: "Advanced progress analysis" },
-      { title: "Recommendations for you" },
+      { title: "Nutrition" },
+      { title: "Training" },
     ],
     checkoutNote: "Payment takes place in Mercado Pago. Returning from checkout does not activate Premium automatically; access changes only after the payment status is confirmed.",
   },
@@ -491,25 +480,23 @@ const en: LandingContent = {
       { feature: "Habits and logs", free: true, premium: true },
       { feature: "My Day", free: true, premium: true },
       { feature: "Dashboard", free: true, premium: true },
-      { feature: "Fitness and nutrition", free: false, premium: true },
-      { feature: "Finances", free: false, premium: true },
-      { feature: "Advanced progress analysis", free: false, premium: true },
-      { feature: "Recommendations for you", free: false, premium: true },
+      { feature: "Nutrition", free: false, premium: true },
+      { feature: "Training", free: false, premium: true },
+      { feature: "Finances", free: true, premium: true },
+      { feature: "Advanced progress analysis", free: true, premium: true },
+      { feature: "Recommendations for you", free: true, premium: true },
     ],
   },
   reward: {
-    titleLines: ["Your consistency", "has a reward"],
-    descriptionLines: [
-      "Use My Best Version for 30 consecutive days",
-      "and receive 30 Premium days free.",
-    ],
+    titleLines: ["Try Premium", "for 30 days"],
+    descriptionLines: ["Your 30-day Premium trial starts automatically when you create your account.", "Premium adds Nutrition and Training to everything in Free."],
     cta: "Start for free",
     facts: [
-      { icon: "calendar", lines: ["30 consecutive", "days"] },
-      { icon: "crown", lines: ["30 Premium", "days"] },
-      { icon: "heart", lines: ["At no cost"] },
+      { icon: "calendar", lines: ["From signup"] },
+      { icon: "crown", lines: ["30 Premium days"] },
+      { icon: "heart", lines: ["No card"] },
     ],
-    note: "To add a day, save at least one action in Vision, Goals, Habits or My Day.",
+    note: "After your trial, you continue on Free unless you choose to buy Premium.",
   },
   finalCta: {
     eyebrow: "YOUR PROCESS CAN START TODAY",
@@ -519,16 +506,14 @@ const en: LandingContent = {
   faq: {
     eyebrow: "FREQUENTLY ASKED QUESTIONS",
     title: "Everything clear before you start",
-    description: "Prices, features and the reward explained without fine print.",
+    description: "Features, prices and trial details.",
     items: [
       { question: "Does Free have a time limit?", answer: "No. Free costs USD 0 and does not expire. It includes Vision, Goals, Habits and logs, My Day and Dashboard." },
       { question: "Do I need a card to start?", answer: "No. You can create a Free account without registering a card or payment method." },
-      { question: "What does Premium include?", answer: "Premium includes everything in Free, plus Fitness and nutrition, Finances, Advanced progress analysis and Recommendations for you." },
+      { question: "What does Premium include?", answer: "Premium adds Nutrition and Training to everything in Free." },
       { question: "How much does Premium cost?", answer: "Premium costs USD 2.99 per month or USD 29.99 per year. You choose the billing option before leaving for checkout." },
-      { question: "How does the 30-day reward work?", answer: "Use My Best Version for 30 consecutive days and receive 30 Premium days free. To add a day, save at least one action in Vision, Goals, Habits or My Day." },
-      { question: "What counts as a day of use?", answer: "A date counts when, while signed in, you save a real action: create or update your Vision or a Goal, log a Habit, or create, update or complete a dated My Day action. Opening the app or visiting the landing page does not count." },
-      { question: "What happens if I break the streak?", answer: "Your data and progress remain. The current sequence starts again on your next valid day; multiple records on the same day still count as one date." },
-      { question: "Do the 30 Premium days renew automatically?", answer: "No. The reward does not create an automatic charge. When it ends, you can stay on Free or buy monthly or annual Premium." },
+      { question: "When does my trial start?", answer: "Your 30-day Premium trial starts automatically when you create your account." },
+      { question: "What happens when the trial ends?", answer: "After your trial, you continue on Free unless you choose to buy Premium." },
       { question: "How do I buy Premium?", answer: "Choose Buy monthly or Buy annual. Payment takes place in Mercado Pago and access updates only after its status is confirmed.", checkout: true },
       { question: "How do renewal and cancellation work?", answer: "When purchasing is enabled, Mercado Pago creates an automatic subscription for the interval you chose. Every new period requires a confirmed payment. You can review dates and status in My plan and request cancellation from Subscriptions and payments; a scheduled cancellation keeps access through the paid period." },
       { question: "Do my records sync across devices?", answer: "No. The detailed content of your space remains stored locally in this device's browser." },

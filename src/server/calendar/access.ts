@@ -23,6 +23,8 @@ export function calendarAccessAllowedForProfile(profile: CalendarAccessProfile |
   if (profile.access_status === "blocked" || profile.access_status === "expired") return false;
   if (profile.role === "superadmin") return true;
   if (profile.access_status === "active" || profile.subscription_status === "active") return true;
+  if (["free", "eligible", "pending_activation", "trial_active", "trial_expired", "paid_monthly", "paid_annual",
+    "payment_pending", "payment_failed", "cancellation_scheduled", "subscription_ended", "legacy_premium"].includes(profile.access_status)) return true;
   if (profile.access_status !== "trial" || !profile.trial_ends_at) return false;
   const trialEndsAt = new Date(profile.trial_ends_at).getTime();
   return Number.isFinite(trialEndsAt) && trialEndsAt > now;
@@ -50,8 +52,10 @@ export function calendarPlanningDateAllowedForProfile(profile: CalendarAccessPro
   const [year, month, day] = dateKey.split("-").map(Number);
   const parsed = new Date(Date.UTC(year, month - 1, day));
   if (parsed.getUTCFullYear() !== year || parsed.getUTCMonth() !== month - 1 || parsed.getUTCDate() !== day) return false;
+  if (profile.account_status !== "active" || profile.access_status === "blocked" || profile.access_status === "expired") return false;
   if (profile.role === "superadmin" || profile.access_status === "active" || profile.subscription_status === "active") return true;
-  if (profile.access_status !== "trial" || !profile.trial_started_at) return false;
+  if (profile.access_status !== "trial") return calendarAccessAllowedForProfile(profile);
+  if (!profile.trial_started_at) return false;
   const firstMonth = monthKeyInTimezone(profile.trial_started_at, profile.timezone);
   const candidateMonth = year * 12 + month - 1;
   return firstMonth !== null && candidateMonth >= firstMonth && candidateMonth < firstMonth + 3;

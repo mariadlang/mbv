@@ -30,7 +30,7 @@ import type { PlannerController } from "@/src/hooks/usePlanner";
 import { getReviewPeriodKey, getWeekDates, toLocalDateKey } from "@/src/lib/dates";
 import { Button } from "@/src/components/ui/Primitives";
 import { Modal } from "@/src/components/ui/Modal";
-import { getTrialPlanningDateBounds, isTrialPlanningDateAllowed, type UserAccess } from "@/src/domain/access";
+import { canAccessFeature, getTrialPlanningDateBounds, isTrialPlanningDateAllowed, type UserAccess } from "@/src/domain/access";
 import { useI18n } from "@/src/i18n/I18nProvider";
 import type { PlanningMessageKey } from "@/src/i18n/messages/features/planning";
 import { useCalendarIntegration } from "@/src/hooks/useCalendarIntegration";
@@ -354,8 +354,9 @@ export function WeeklyPlanView({ planner, access, anchorDate, todayKey, reviewIn
             const dayHabits = snapshot.habits.filter((habit) => isHabitScheduledOn(habit, date));
             const localEvents = snapshot.events.filter((event) => event.status !== "cancelled" && event.startDate <= key && (event.endDate ?? event.startDate) >= key);
             const externalEvents = calendarIntegration.events.filter((event) => calendarEventOccursOnDate(event, key) && (!event.localEventId || !localEvents.some((local) => local.id === event.localEventId)));
-            const meals = snapshot.nutritionLogs.find((log) => log.date === key)?.meals ?? [];
-            const workout = snapshot.workoutLogs.find((log) => log.date === key);
+            const healthAvailable = canAccessFeature(access, "fitness_and_nutrition");
+            const meals = healthAvailable ? snapshot.nutritionLogs.find((log) => log.date === key)?.meals ?? [] : [];
+            const workout = healthAvailable ? snapshot.workoutLogs.find((log) => log.date === key) : undefined;
             return <section id={`weekly-day-${key}`} className={`weekly-day-group ${isToday ? "is-today" : ""} ${dayReadOnly ? "is-readonly" : ""}`} key={key} aria-labelledby={`weekly-day-title-${key}`}>
               <header className="weekly-day-label">
                 <span id={`weekly-day-title-${key}`}>{capitalize(formatDate(date, { weekday: "long" }))}</span>

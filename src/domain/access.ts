@@ -94,6 +94,9 @@ export const FREE_INCLUDED_CAPABILITIES = [
   "Objetivos y metas",
   "Hábitos con registro cotidiano",
   "Mi día y Daily Plan",
+  "Finanzas",
+  "Análisis avanzado de tu progreso",
+  "Recomendaciones para ti",
   "Dashboard básico",
 ] as const;
 
@@ -102,31 +105,28 @@ export const TRIAL_INCLUDED_CAPABILITIES = FREE_INCLUDED_CAPABILITIES;
 
 export const PREMIUM_AVAILABLE_CAPABILITIES = [
   "Todo lo incluido en Gratis",
-  "Fitness y alimentación",
-  "Finanzas",
-  "Análisis avanzado de tu progreso",
-  "Recomendaciones para ti",
+  "Alimentación y Entrenamiento",
 ] as const;
 
 export const PREMIUM_FEATURE_COPY: Record<PremiumFeature, { title: string; description: string; available: boolean }> = {
   five_year_planning: {
     title: "Planificación a 5 años",
-    description: "Esta capacidad histórica permanece protegida mientras se define su ubicación comercial definitiva.",
+    description: "La planificación a largo plazo forma parte del plan Gratis.",
     available: true,
   },
   fitness_and_nutrition: {
-    title: "Fitness y alimentación",
+    title: "Alimentación y Entrenamiento",
     description: "Registra comidas, entrenamientos y progreso corporal con Premium.",
     available: true,
   },
   finance: {
     title: "Finanzas",
-    description: "Organiza cuentas, presupuestos y movimientos con Premium.",
+    description: "Organiza cuentas, presupuestos y movimientos con Gratis.",
     available: true,
   },
   advanced_progress: {
     title: "Análisis avanzado de tu progreso",
-    description: "Profundiza en tendencias y evidencia de avance con Premium.",
+    description: "Revisa las tendencias de tu progreso con Gratis.",
     available: true,
   },
   recommendations: {
@@ -139,7 +139,7 @@ export const PREMIUM_FEATURE_COPY: Record<PremiumFeature, { title: string; descr
 export const ACCESS_COMMUNICATION = {
   free: {
     title: "Plan Gratis",
-    note: "Puedes usar las funciones esenciales sin iniciar una prueba ni registrar una tarjeta.",
+    note: "Usa todas las funciones salvo Alimentación y Entrenamiento. Gratis no tiene vencimiento.",
   },
   eligible: {
     title: "Beneficio disponible",
@@ -156,11 +156,11 @@ export const ACCESS_COMMUNICATION = {
 } as const;
 
 export const FEATURE_ACCESS_MATRIX: Record<PremiumFeature, { free: boolean; premium: boolean }> = {
-  five_year_planning: { free: false, premium: true },
+  five_year_planning: { free: true, premium: true },
   fitness_and_nutrition: { free: false, premium: true },
-  finance: { free: false, premium: true },
-  advanced_progress: { free: false, premium: true },
-  recommendations: { free: false, premium: true },
+  finance: { free: true, premium: true },
+  advanced_progress: { free: true, premium: true },
+  recommendations: { free: true, premium: true },
 };
 
 function hasValidEndDate(end: string | null, serverNow: string): boolean {
@@ -184,11 +184,6 @@ export function isPremiumAccess(access: UserAccess): boolean {
 export function canAccessFeature(access: UserAccess, feature: PremiumFeature): boolean {
   if (access.role === "superadmin") return FEATURE_ACCESS_MATRIX[feature].premium;
   if (access.accessStatus === "blocked") return false;
-  // Preserve the exact entitlement of legacy trials already granted before
-  // the Gratis/Premium migration. Finance was included until their dated end.
-  if (access.accessStatus === "trial" && feature === "finance") {
-    return hasValidEndDate(access.trialEndsAt, access.serverNow);
-  }
   return isPremiumAccess(access) ? FEATURE_ACCESS_MATRIX[feature].premium : FEATURE_ACCESS_MATRIX[feature].free;
 }
 
