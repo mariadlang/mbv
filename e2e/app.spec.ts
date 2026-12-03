@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { openSpaceShortcut } from "./helpers/space-navigation";
 import { readFile } from "node:fs/promises";
 
 // Public UI regression uses an isolated campaign; the dedicated launch suite
@@ -197,14 +198,6 @@ async function openSpaceFromNavigation(page: Page) {
   await expect(page).toHaveURL(/\/app\/life-hub$/);
 }
 
-async function openSpaceShortcut(page: Page, href: string, name: string) {
-  const sidebarLink = page.locator(`.sidebar__space-shortcuts a[href="${href}"]`);
-  if (await sidebarLink.isVisible()) await sidebarLink.click();
-  else {
-    await page.getByRole("button", { name: "Abrir menú", exact: true }).click();
-    await page.locator(".mobile-drawer").getByRole("link", { name, exact: true }).click();
-  }
-}
 
 async function showTodayHabits(page: Page) {
   await expect(page.getByRole("heading", { level: 1, name: "Hoy", exact: true })).toBeVisible();

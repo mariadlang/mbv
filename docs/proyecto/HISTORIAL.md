@@ -1,4 +1,13 @@
 # Historial verificable de My Best Version
+
+## 2026-12-03 · Acceso desde la demo y navegación de la prueba de guardado
+
+Base `9b017c5`. La región pública «Así se organiza un día más tuyo» terminaba después de las cuatro vistas de ejemplo. Para crear una cuenta había que salir de la demo y buscar un enlace en otra sección. LandingShowcase ahora reutiliza la acción de registro o de regreso al dashboard y su traducción actual. El evento anónimo utiliza la fuente `landing_showcase` ya admitida.
+
+La regresión de proyectos y checklist buscaba Hábitos dentro de una navegación retirada. Los cuatro casos de error y reintento agotaron el tiempo antes de alcanzar el guardado. Se extrajo el acceso lateral o móvil que ya usaba app.spec y se reutilizó en tasks-draft-retry. Las aserciones, el fallo controlado y los límites de tiempo se conservaron.
+
+Verificación local en Chromium 143, Debian, con datos sintéticos: 16/16 E2E dirigidos sobre la rama, incluidos los dos estados de la demo, el recorrido principal y H052. La build normal también abrió el registro desde la demo con Enter y volvió al dashboard con una sesión real de prueba. En la base, 686/686 unitarias. Lint mantiene un aviso previo en useAccount. El recorrido por correo se ejecutó con Supabase Auth y SMTP locales. Los ensayos de vencimiento y pago se limitaron a la base desechable. La revisión se entrega en rama y PR; producción, invitaciones y cobros requieren decisión posterior.
+
 ## 2026-11-26 — Gratis y Premium desde el registro
 
 Gratis incluye planificación, hábitos, Finanzas, análisis y recomendaciones. Premium añade Alimentación y Entrenamiento. Las cuentas nuevas reciben 30 días desde su fecha de creación, sin tarjeta ni suscripción automática. La página principal lleva a una demo y al registro directo. La antigua campaña deja de recibir participación. Los registros previos y las suscripciones pagadas se conservan.

@@ -1,4 +1,11 @@
 # Estado actual de My Best Version
+
+## 2026-12-03 · Entrada al registro desde la demo, en revisión
+
+La rama de revisión añade al final de la demo pública una acción de registro o de regreso al espacio según la sesión. La publicación de referencia sigue siendo `9b017c5`. En escritorio y móvil emulado, la acción anónima abre el registro con el teclado y la autenticada llega al dashboard. Se actualiza la navegación de la regresión H052 para que vuelva a ejercer el guardado y el reintento desde el menú actual.
+
+Con autenticación normal en un entorno local aislado se comprobaron confirmación y recuperación por SMTP, caducidad, cuentas A/B, planes y restauración en un perfil limpio. Las capturas, matriz y límites quedan en el tracker del proyecto. Pendientes: Safari en iPhone físico, entrega al buzón externo de producción y aceptación del piloto.
+
 ## 2026-11-26 — Gratis y Premium desde el registro
 
 Gratis incluye planificación, hábitos, Finanzas, análisis y recomendaciones. Premium añade Alimentación y Entrenamiento. Las cuentas nuevas reciben 30 días desde su fecha de creación, sin tarjeta ni suscripción automática. La página principal lleva a una demo y al registro directo. La antigua campaña deja de recibir participación. Los registros previos y las suscripciones pagadas se conservan.

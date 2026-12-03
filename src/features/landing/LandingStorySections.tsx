@@ -109,7 +109,13 @@ export function LandingIncluded({ content }: { content: LandingContent }) {
   );
 }
 
-export function LandingShowcase({ content }: { content: LandingContent }) {
+interface LandingShowcaseProps {
+  content: LandingContent;
+  authenticated: boolean;
+  onTrialAction(source: "landing_showcase"): void;
+}
+
+export function LandingShowcase({ content, authenticated, onTrialAction }: LandingShowcaseProps) {
   return (
     <section id="demo" className="landing-section landing-section--showcase" aria-labelledby="landing-showcase-title">
       <div className="landing-shell landing-section__intro landing-section__intro--center">
@@ -117,7 +123,19 @@ export function LandingShowcase({ content }: { content: LandingContent }) {
         <h2 id="landing-showcase-title">{content.showcase.title}</h2>
         <p>{content.showcase.description}</p>
       </div>
-      <div className="landing-shell"><LandingProductShowcase language={content.language} content={content.showcase} /></div>
+      <div className="landing-shell">
+        <LandingProductShowcase language={content.language} content={content.showcase} />
+        <div className="landing-actions">
+          <Link
+            className="landing-button landing-button--primary"
+            to={authenticated ? "/app/dashboard" : "/signup"}
+            onClick={() => onTrialAction("landing_showcase")}
+          >
+            {authenticated ? content.actions.openSpace : content.actions.start}
+            <ArrowRight aria-hidden="true" size={18} />
+          </Link>
+        </div>
+      </div>
     </section>
   );
 }

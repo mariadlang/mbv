@@ -1,3 +1,4 @@
+import { openSpaceShortcut } from "./helpers/space-navigation";
 import { test, expect, type Page, type TestInfo } from "@playwright/test";
 
 test.use({ timezoneId: "America/Bogota" });
@@ -108,7 +109,7 @@ for (const kind of ["project", "checklist"] as const) {
       await page.getByRole("textbox", { name: "Añadir otra acción a Proyecto dos" }).fill("Paso dos");
     }
     await failOnce(page, kind === "project" ? "projects" : "projectChecklistItems", kind === "project" ? "name" : "title", kind === "project" ? "Proyecto pendiente" : "Paso dos");
-    await page.locator(".section-navigation").getByRole("link", { name: "Hábitos", exact: true }).click();
+    await openSpaceShortcut(page, "/app/habits", "Hábitos");
     const guard = page.getByRole("dialog", { name: "Tienes cambios sin guardar" });
     await expect(guard).toBeVisible();
     await holdStorage(page);

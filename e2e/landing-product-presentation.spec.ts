@@ -150,3 +150,22 @@ test("keeps the product presentation fully localized in English", async ({ page 
   await expectLoadedCapture(page.locator(".landing-hero").getByRole("img", { name: /Example My Day view/i }), "today-mobile-en");
   await expectNoHorizontalOverflow(page);
 });
+
+test("the public demo leads to signup or the signed-in planner", async ({ page }) => {
+  await page.goto("/?e2e-auth=signed-out");
+  await dismissLandingOverlays(page);
+  await page.getByRole("link", { name: "Ver cómo funciona", exact: true }).click();
+  const demo = page.getByRole("region", { name: "Así se organiza un día más tuyo" });
+  const signup = demo.getByRole("link", { name: "Empieza gratis", exact: true });
+  await expect(signup).toHaveAttribute("href", "/signup");
+  await signup.focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/signup$/);
+  await expect(page.getByLabel("Correo", { exact: true })).toBeVisible();
+
+  await page.goto("/");
+  const openSpace = demo.getByRole("link", { name: "Ir a mi espacio", exact: true });
+  await expect(openSpace).toHaveAttribute("href", "/app/dashboard");
+  await openSpace.click();
+  await expect(page).toHaveURL(/\/app\/dashboard$/);
+});
