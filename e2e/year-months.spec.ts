@@ -40,3 +40,45 @@ test("Mi año opens all twelve exact periods and preserves saved data", async ({
   await page.locator('[data-period="2026-11"]').click();
   await expect(page.locator(".prep-featured-month h2")).toHaveText(/noviembre/i);
 });
+
+
+test("changing year then immediately saving a month preserves its draft and identity", async ({ page }, testInfo) => {
+  test.setTimeout(60_000);
+  await page.setViewportSize(testInfo.project.name === "mobile" ? { width: 390, height: 844 } : { width: 1448, height: 1086 });
+  await setupEditorialFixture(page);
+  const readPlans = () => page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open("my-best-version-planner-v4:e2e-user");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const plans = await new Promise<Array<{ id: string; periodKey: string; intention: string }>>((resolve, reject) => {
+      const request = db.transaction("cascadePlans").objectStore("cascadePlans").getAll();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    db.close();
+    return plans;
+  });
+  const before = await readPlans();
+  await page.goto("/app/planning?view=annual");
+  await page.getByRole("combobox", { name: "Año", exact: true }).selectOption("2027");
+  // No reload or settling delay between changing year and editing the next month.
+  await page.locator('[data-period="2027-03"]').click();
+  const dialog = page.getByRole("dialog", { name: /Planificar/ });
+  const title = "Conservar mi borrador al cambiar de año";
+  await dialog.getByLabel("Resultado concreto del mes").fill(title);
+  await expect(dialog.getByLabel("Resultado concreto del mes")).toHaveValue(title);
+  await dialog.getByRole("button", { name: "Guardar plan", exact: true }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.locator('[data-period="2027-03"]')).toContainText(title);
+  const saved = await readPlans();
+  expect(saved).toHaveLength(before.length + 1);
+  expect(saved.filter(plan => plan.periodKey === "2027-03")).toHaveLength(1);
+  expect(saved.filter(plan => before.some(previous => previous.id === plan.id))).toEqual(before);
+  await page.reload();
+  await expect(page.locator('[data-period="2027-03"]')).toContainText(title);
+  expect(await readPlans()).toEqual(saved);
+  await page.screenshot({ path: testInfo.outputPath("year-change-saved.png"), fullPage: true });
+  await testInfo.attach("month-identity", { body: JSON.stringify({ before, saved, reloaded: await readPlans() }, null, 2), contentType: "application/json" });
+});
