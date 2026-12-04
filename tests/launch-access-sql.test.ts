@@ -4,11 +4,11 @@ import { describe, expect, it } from "vitest";
 const migration = readFileSync(
   new URL("../supabase/migrations/202609280001_launch_access_campaign.sql", import.meta.url),
   "utf8",
-).toLowerCase();
+).replace(/\r\n/g, "\n").toLowerCase();
 const activation = readFileSync(
   new URL("../supabase/migrations/202609300001_activate_launch_access_campaign.sql", import.meta.url),
   "utf8",
-).toLowerCase();
+).replace(/\r\n/g, "\n").toLowerCase();
 
 describe("launch access migration safety", () => {
   it("creates the campaign fail-closed and activation keeps email delivery disabled", () => {
