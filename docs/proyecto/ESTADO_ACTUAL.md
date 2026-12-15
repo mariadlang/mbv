@@ -1,5 +1,9 @@
 # Estado actual de My Best Version
 
+## 2026-12-11 · Capturar, encontrar y mantener un solo estado — en revisión
+
+Desde la candidata 60a3e57: «Ver» abre y enfoca el registro guardado; listas y tareas enlazadas comparten título, fecha y estado; mover o volver a programar conserva el ID y el completado. 693/693 unitarias y 10/10 E2E dirigidas/principales en Chromium local, móvil emulado y escritorio. Lint, tipos, build, i18n y tokens aprobados. Se conservan los intentos iniciales fallidos por matcher/selector y el límite del navegador alternativo en la [ficha de evidencia](../qa/daily-task-flow-2026-12-11.md). Rama fix/daily-task-flow-2026-12-11 para revisión; sin merge ni producción. MBV-19/MBV-12 conservan pendiente la aceptación física en Safari/iPhone. No hay prueba de uso espontáneo ni sincronización multidispositivo.
+
 ## 2026-12-04 · MBV-02: carrera al cambiar el año, en revisión
 
 Reproducido el timeout de la PR 5: la actualización optimista del año expone un formulario que se desmonta al confirmarse la navegación pendiente. Se sincroniza únicamente ese cambio de año; no se cambian datos ni permisos. Caso original corregido 1/1; nueva regresión 2/2 conserva 2+1=3 planes e IDs tras recarga en escritorio y móvil emulado. Primera completa Windows685/686 revela un test SQL sensible a CRLF; normalizada su lectura, dirigida7/7. Final local686/686, lint/tipos/build Turbopack/auditorías aprobados y4/4 recorridos relacionados. Se conserva el intento Webpack fallido como límite del modo alternativo; la configuración habitual sí compila. Integral remota nueva pendiente, sin sumar los7 casos dirigidos como corrida completa. [Ficha única, causa, intentos y evidencia](../qa/year-navigation-race-2026-12-04.md). La PR5 y los borradores ya preparados se conservan; sin publicación ni apertura de piloto.

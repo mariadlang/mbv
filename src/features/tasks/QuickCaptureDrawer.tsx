@@ -43,7 +43,7 @@ export function QuickCaptureDrawer({
   const [type, setType] = useState<CaptureType>("task");
   const [focusPriority, setFocusPriority] = useState<"1" | "2" | "3">("1");
   const [optionsOpen, setOptionsOpen] = useState(false);
-  const [feedback, setFeedback] = useState<{ id: string; title: string; destination: string } | null>(null);
+  const [feedback, setFeedback] = useState<{ id: string; title: string; destination: string; href: string } | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const titleRef = useRef<HTMLInputElement>(null);
@@ -111,7 +111,7 @@ export function QuickCaptureDrawer({
     if (!created) return;
     guard.markSaved();
     setTitle("");
-    setFeedback({ id: created.id, title: created.title, destination: created.date ? `Mi día · ${created.date}` : m("section.item.inbox") });
+    setFeedback({ id: created.id, title: created.title, destination: created.date ? `Mi día · ${created.date}` : m("section.item.inbox"), href: created.date ? `/app/planning?view=day&date=${created.date}&task=${encodeURIComponent(created.id)}` : `/app/life-hub?tab=lists&task=${encodeURIComponent(created.id)}` });
     onClose();
     return true;
     } catch { setError(m("draft.error")); return false; }
@@ -149,6 +149,6 @@ export function QuickCaptureDrawer({
         </form>
       </aside>
     </div>, document.body)}
-    {feedback && <div className="quick-capture-feedback" role="status" aria-live="polite"><span><Check size={17} /><strong>Guardado en {feedback.destination}</strong><small data-no-translate="true" translate="no">{feedback.title}</small></span><Link to="/app/tasks"><Eye size={15} /> Ver</Link><button type="button" onClick={undo}><RotateCcw size={15} /> Deshacer</button><button type="button" aria-label="Cerrar confirmación" onClick={() => setFeedback(null)}><X size={15} /></button></div>}
+    {feedback && <div className="quick-capture-feedback" role="status" aria-live="polite"><span><Check size={17} /><strong>Guardado en {feedback.destination}</strong><small data-no-translate="true" translate="no">{feedback.title}</small></span><Link to={feedback.href}><Eye size={15} /> Ver</Link><button type="button" onClick={undo}><RotateCcw size={15} /> Deshacer</button><button type="button" aria-label="Cerrar confirmación" onClick={() => setFeedback(null)}><X size={15} /></button></div>}
   </>;
 }

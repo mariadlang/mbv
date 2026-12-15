@@ -1,3 +1,4 @@
+import { linkedListItem, reconcileLinkedListTasks } from "@/src/domain/linkedListTasks";
 import { applyPlannedMeal, type PlannedMealInput } from "@/src/domain/mealPlanning";
 import { createDemoSnapshot } from "@/src/domain/demo";
 import { applyMonthlyPriorityStep, type MonthlyPriorityStepInput } from "@/src/domain/monthlyPrioritySteps";
@@ -130,7 +131,7 @@ export function createPlannerService(repository: PlannerRepository) {
   const writes = createSnapshotWriteQueue(repository);
   const updateSnapshot = (
     updater: (snapshot: PlannerSnapshot) => PlannerSnapshot,
-  ): Promise<PlannerSnapshot> => writes.update(updater);
+  ): Promise<PlannerSnapshot> => writes.update((snapshot) => reconcileLinkedListTasks(snapshot, updater(snapshot)));
 
   const service = {
   saveMonthlyPriorityStep(input: MonthlyPriorityStepInput): Promise<PlannerSnapshot> {
@@ -578,7 +579,7 @@ export function createPlannerService(repository: PlannerRepository) {
       ...snapshot,
       tasks: snapshot.tasks.map((task) =>
         task.id === taskId
-          ? { ...task, date, status: "postponed", rescheduleCount: (task.rescheduleCount ?? 0) + 1, updatedAt: new Date().toISOString() }
+          ? { ...task, date, status: task.status === "completed" || task.status === "cancelled" ? task.status : "postponed", rescheduleCount: (task.rescheduleCount ?? 0) + 1, updatedAt: new Date().toISOString() }
           : task,
       ),
     }));
@@ -1168,8 +1169,22 @@ export function createPlannerService(repository: PlannerRepository) {
   ): Promise<PlannerSnapshot> {
     return updateSnapshot((snapshot) => {
       brainDumpFormSchema.partial().parse({ ...input, tentativeDate: input.tentativeDate ?? undefined });
+      const item = snapshot.brainDumpItems.find((item) => item.id === itemId);
+      const linked = snapshot.tasks.find((task) => task.id === item?.convertedTaskId);
+      const now = nowIso();
+      const tasks: PlannerSnapshot["tasks"] = snapshot.tasks.map((task) => {
+        if (task !== linked) return task;
+        const date = input.tentativeDate === undefined ? task.date : input.tentativeDate === null ? undefined : input.tentativeDate.length === 7 ? `${input.tentativeDate}-01` : input.tentativeDate;
+        const status = input.status === "completed" ? "completed" : input.status === "released" ? "cancelled" : input.status ? (date ? "planned" : "inbox") : task.status === "completed" || task.status === "cancelled" || task.status === "in_progress" ? task.status : date ? "planned" : "inbox";
+        return { ...task, title: input.title?.trim() || task.title, date,
+          goalId: input.goalId === null ? undefined : input.goalId ?? task.goalId,
+          projectId: input.projectId === null ? undefined : input.projectId ?? task.projectId,
+          priority: input.priority ?? task.priority, status,
+          completedAt: status === "completed" ? task.completedAt ?? now : undefined, updatedAt: now };
+      });
       return {
       ...snapshot,
+      tasks,
       brainDumpItems: snapshot.brainDumpItems.map((item) => item.id === itemId
         ? {
             ...item,
@@ -1187,8 +1202,9 @@ export function createPlannerService(repository: PlannerRepository) {
 
   scheduleBrainDumpItem(itemId: string, date: string, destination: "monthly" | "weekly" | "daily" = "daily"): Promise<PlannerSnapshot> {
     return updateSnapshot((snapshot) => {
-      const item = snapshot.brainDumpItems.find((candidate) => candidate.id === itemId);
-      if (!item) return snapshot;
+      const source = snapshot.brainDumpItems.find((candidate) => candidate.id === itemId);
+      if (!source) return snapshot;
+      const item = linkedListItem(source, snapshot.tasks);
       const now = nowIso();
       const existingTask = item.convertedTaskId ? snapshot.tasks.find((task) => task.id === item.convertedTaskId) : undefined;
       const taskId = existingTask?.id ?? id();
@@ -1203,7 +1219,7 @@ export function createPlannerService(repository: PlannerRepository) {
         goalId: item.goalId,
         projectId: item.projectId,
         periodPlanId: monthlyPlan?.id ?? item.periodPlanId,
-        status: existingTask?.status === "completed" ? existingTask.status : "planned" as const,
+        status: existingTask?.status === "completed" || existingTask?.status === "cancelled" ? existingTask.status : "planned" as const,
         updatedAt: now,
       };
       return {
