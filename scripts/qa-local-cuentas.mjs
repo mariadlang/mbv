@@ -107,8 +107,10 @@ async function signup(user) {
   await page.waitForURL(u=>u.origin===app);
   await page.waitForTimeout(1600);
   await go("/login");
-  await form("input[type=email]").or(byButton(page,"Crear mi primera acción")).first().waitFor();
-  if(await form("input[type=email]").isVisible()) await credentials(user);
+  // A confirmed login may take a moment to redirect away from the form.
+  const welcome=byButton(page,"Crear mi primera acción");
+  const redirected=await welcome.waitFor({state:"visible",timeout:10000}).then(()=>true,()=>false);
+  if(!redirected && new URL(page.url()).pathname==="/login") await credentials(user);
   await page.waitForURL(/\/app\//);
   phase("Primera acción · "+user.alias);
   await byButton(page,"Crear mi primera acción").click();
