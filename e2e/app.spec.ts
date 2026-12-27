@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { openSpaceShortcut } from "./helpers/space-navigation";
 import { readFile } from "node:fs/promises";
 
 // Public UI regression uses an isolated campaign; the dedicated launch suite
@@ -197,14 +198,6 @@ async function openSpaceFromNavigation(page: Page) {
   await expect(page).toHaveURL(/\/app\/life-hub$/);
 }
 
-async function openSpaceShortcut(page: Page, href: string, name: string) {
-  const sidebarLink = page.locator(`.sidebar__space-shortcuts a[href="${href}"]`);
-  if (await sidebarLink.isVisible()) await sidebarLink.click();
-  else {
-    await page.getByRole("button", { name: "Abrir menú", exact: true }).click();
-    await page.locator(".mobile-drawer").getByRole("link", { name, exact: true }).click();
-  }
-}
 
 async function showTodayHabits(page: Page) {
   await expect(page.getByRole("heading", { level: 1, name: "Hoy", exact: true })).toBeVisible();
@@ -1206,7 +1199,9 @@ test("tasks stay date-only while calendar events support times and all-day mode"
   await toolkit.locator("textarea").fill("Preparar una salida en bicicleta");
   await toolkit.getByLabel("¿Dónde quieres dejarlo?").selectOption("later");
   await toolkit.getByRole("button", { name: "Aplicar al planner" }).click();
-  await page.goto("/app/life-hub?tab=lists");
+  const savedIdea = page.getByRole("status").filter({ hasText: "La idea quedó guardada" });
+  await savedIdea.getByRole("link", { name: "Ver ahora" }).click();
+  await expect(page).toHaveURL(/life-hub\?tab=lists/);
   await page.getByLabel("Editar Preparar una salida en bicicleta").click();
   const nextMonth = new Date();
   nextMonth.setMonth(nextMonth.getMonth() + 1);
@@ -1214,6 +1209,7 @@ test("tasks stay date-only while calendar events support times and all-day mode"
   await page.getByRole("button", { name: "Mes", exact: true }).click();
   await page.getByLabel("Mes para Preparar una salida en bicicleta").fill(nextMonthKey);
   await page.getByRole("button", { name: "Guardar", exact: true }).click();
+  await expect(page.getByText(`Mes: ${nextMonthKey}`, { exact: false })).toBeVisible();
   await page.reload();
   await expect(page.getByText(`Mes: ${nextMonthKey}`, { exact: false })).toBeVisible();
 
@@ -2423,8 +2419,13 @@ test("English mode covers the updated product flows", async ({ page }) => {
   await expect(primaryNavigation).toContainText("Home");
   await expect(primaryNavigation).toContainText(test.info().project.name === "mobile" ? "Today" : "My day");
   await expect(primaryNavigation).toContainText("My guide");
-  for (const name of test.info().project.name === "mobile" ? ["Plan", "More"] : ["My year", "My month", "My week"]) {
-    await expect(primaryNavigation.getByRole("link", { name, exact: true })).toBeVisible();
+  if (test.info().project.name === "mobile") {
+    await expect(primaryNavigation.getByRole("link", { name: "More", exact: true })).toBeVisible();
+  }
+  await primaryNavigation.getByRole("link", { name: "My guide", exact: true }).click();
+  const guideNavigation = page.getByRole("navigation", { name: "My guide planning" });
+  for (const name of ["My year", "My month", "My week"]) {
+    await expect(guideNavigation.getByRole("link", { name, exact: true })).toBeVisible();
   }
 
   await page.goto("/app/today");
@@ -2435,12 +2436,12 @@ test("English mode covers the updated product flows", async ({ page }) => {
   await page.goto("/app/tasks");
   await expect(page.getByText("First, the outcome", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "New task" })).toBeVisible();
-  await expect(page.getByRole("tab", { name: "Inbox" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "My lists" })).toBeVisible();
   await expect(page.locator(".managed-task__content").getByText("Hoy", { exact: true })).toBeVisible();
   await expect(page.getByText("Primero, el resultado", { exact: true })).toHaveCount(0);
 
   await page.goto("/app/life-hub");
-  await expect(page.getByRole("heading", { name: "My space", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "My lists", exact: true })).toBeVisible();
 
   await page.goto("/app/planning/weekly");
   await expect(page.getByRole("heading", { name: "Pending without a date" })).toBeVisible();

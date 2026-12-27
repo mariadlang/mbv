@@ -1,0 +1,113 @@
+{
+  "base": "5176eba5f05a013a4b6cbf44f6253fce11ce416e",
+  "environment": "Windows; Chromium; isolated E2E 127.0.0.1:3135; Next dev webpack; synthetic fixtures",
+  "remoteFailure": {
+    "run": 47228548292,
+    "passed": 183,
+    "failed": 1,
+    "skipped": 24,
+    "retries": 0,
+    "case": "an existing month outside the trial horizon remains available in read-only mode",
+    "call": "click Guardar plan",
+    "remainingMsAtClick": 19883
+  },
+  "instrumentedSequence": [
+    {
+      "timeMs": 4449.3,
+      "year": 2027,
+      "modal": false
+    },
+    {
+      "timeMs": 4697,
+      "year": 2027,
+      "modal": true
+    },
+    {
+      "timeMs": 4918.9,
+      "focus": "Preparar un resultado futuro",
+      "modal": true
+    },
+    {
+      "timeMs": 5126.9,
+      "event": "monthly unmounted"
+    },
+    {
+      "timeMs": 5135,
+      "year": 2027,
+      "modal": false,
+      "focus": ""
+    },
+    {
+      "timeMs": 5138.2,
+      "event": "parent route key committed",
+      "key": "/app/planning?view=annual&year=2027"
+    }
+  ],
+  "results": {
+    "originalBefore": "failed",
+    "instrumentedBefore": "failed",
+    "originalAfter": "passed",
+    "yearRegression": "2 passed, desktop and mobile",
+    "directedUnit": "10/10",
+    "relatedE2E": "4/4",
+    "unitFullBefore": "685/686; CRLF fixture failure",
+    "unitFullFinal": "686/686",
+    "sqlDirected": "7/7",
+    "lint": "0 errors; 1 pre-existing warning",
+    "i18n": "passed",
+    "tokens": "passed",
+    "build": "Turbopack passed; a5-LG9Cr-E29dVl-MCDkZ; E2E=0",
+    "types": "passed",
+    "webpackAttempt": "failed: unsupported createCheckoutHandler route export; no billing changes"
+  },
+  "identities": {
+    "desktop": {
+      "before": 2,
+      "after": 3,
+      "reloaded": 3,
+      "created": [
+        {
+          "id": "cb8b39ee-5c7a-43dd-bb7d-0f5d3c6bf8ba",
+          "horizon": "monthly",
+          "periodKey": "2027-03",
+          "intention": "Conservar mi borrador al cambiar de año",
+          "priority": "",
+          "objectives": [],
+          "activities": [],
+          "areaIds": [],
+          "details": {},
+          "completedObjectiveIndexes": [],
+          "status": "active",
+          "createdAt": "2026-10-02T20:00:00.000Z",
+          "updatedAt": "2026-10-02T20:00:00.000Z"
+        }
+      ],
+      "previousUnchanged": true,
+      "reloadEqual": true
+    },
+    "mobile": {
+      "before": 2,
+      "after": 3,
+      "reloaded": 3,
+      "created": [
+        {
+          "id": "27241dbf-4503-47e0-9c1a-4e3b1c6e96c3",
+          "horizon": "monthly",
+          "periodKey": "2027-03",
+          "intention": "Conservar mi borrador al cambiar de año",
+          "priority": "",
+          "objectives": [],
+          "activities": [],
+          "areaIds": [],
+          "details": {},
+          "completedObjectiveIndexes": [],
+          "status": "active",
+          "createdAt": "2026-10-02T20:00:00.000Z",
+          "updatedAt": "2026-10-02T20:00:00.000Z"
+        }
+      ],
+      "previousUnchanged": true,
+      "reloadEqual": true
+    }
+  }
+}

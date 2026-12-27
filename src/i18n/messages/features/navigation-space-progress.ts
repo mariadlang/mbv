@@ -507,7 +507,7 @@ export const esNavigationSpaceProgressMessages = {
   "space.lists.category": "Categoría",
   "space.lists.added": "{name} se añadió a {list}.",
   "space.lists.saving": "Guardando…",
-  "space.lists.openCount": "{count} abiertas",
+  "space.lists.openCount": "Pendientes: {count}",
   "space.lists.editIdea": "Editar idea",
   "space.lists.moveList": "Mover a otra lista",
   "space.lists.ideaGoal": "Meta de la idea",
