@@ -223,7 +223,7 @@ async function checkPlans(){
   assert.equal(process.env.GITHUB_ACTIONS,"true");
   phase("Simular el día 31 sólo en Docker local");
   const sql=`begin;
-    do $
+    do $qa$
     declare fixture uuid;
     begin
       select id into strict fixture from auth.users where email='${A.email}';
@@ -231,10 +231,12 @@ async function checkPlans(){
       update public.commercial_trial_grants set trial_started_at=trial_started_at - interval '31 days',trial_ends_at=trial_ends_at - interval '31 days' where user_id=fixture and campaign_key='signup-30-v1';
       if not found then raise exception 'missing test trial'; end if;
       if exists(select 1 from public.billing_subscriptions where user_id=fixture) then raise exception 'unexpected subscription'; end if;
-    end $;
+    end $qa$;
     commit;`;
-  const tx=spawnSync("docker",["exec","-i","supabase_db_mbv_qa","psql","-U","postgres","-d","postgres","-v","ON_ERROR_STOP=1"],{input:sql,encoding:"utf8"});
+  const tx=spawnSync("docker",["exec","-i","supabase_db_mbv_qa","psql","-U","postgres","-d","postgres","-v","ON_ERROR_STOP=1","-v","VERBOSITY=verbose"],{input:sql,encoding:"utf8"});
+  if(tx.status!==0)console.log('SQLSTATE',tx.stderr?.match(/ERROR:\s+([0-9A-Z]{5}):/)?.[1]??'local');
   assert.equal(tx.status,0);
+  phase("Ver Gratis y puerta Premium sin suscripción");
   await go("/app/settings");
   await expect(plan.locator("dd").first()).toHaveText("Gratis");
   await expect(plan).toContainText("Finanzas");
