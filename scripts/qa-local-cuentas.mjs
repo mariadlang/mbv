@@ -1,7 +1,9 @@
 // Local QA only. No remote project, user data, mail relay, tokens or browser profile artifacts.
 import { chromium, expect as baseExpect } from "@playwright/test";
+import { revisarInterfaz } from "./qa-local-zoom.mjs";
+import { spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { mkdtemp, readFile, rm, mkdir } from "node:fs/promises";
+import { mkdtemp, writeFile, readFile, rm, mkdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import assert from "node:assert/strict";
 import { setTimeout as delay } from "node:timers/promises";
@@ -15,7 +17,7 @@ const dir=await mkdtemp(tmpdir()+"/perfil-mbv-");
 const account=(alias,item,task)=>({alias,item,task,email:"mbv-"+randomUUID()+"@example.com",password:"Qa!1"+randomUUID()});
 const A=account("Alba","comprar café","enviar presupuesto"), B=account("Bea","comprar té","reservar mesa");
 const seen=new Set(), verifiedTrials=new Set();
-let ctx,page,stage="inicio";
+let firstIds,ctx,page,stage="inicio";
 function phase(label) { stage=label; console.log("En curso · "+label); }
 function ok(label) { console.log("PASS · "+label); }
 const byButton=(root,name)=>root.getByRole("button",{name,exact:true});
@@ -31,7 +33,14 @@ const pictures=async (locator,name)=>{
   await locator.screenshot({path:"qa-ejemplos/"+name+".png",animations:"disabled",caret:"hide"});
 };
 async function open(profile="original",width=390,height=844) {
-  ctx=await chromium.launchPersistentContext(dir+"/"+profile,{viewport:{width,height},locale:"es-CO",timezoneId:"America/Bogota",headless:true,acceptDownloads:true,serviceWorkers:"block"});
+  const ext=dir+"/zoom";
+  if(profile==="limpio"){
+    await mkdir(ext);
+    await writeFile(ext+"/manifest.json",JSON.stringify({name:"Verificar zoom local",version:"1.0",manifest_version:3,host_permissions:["http://127.0.0.1/*"],background:{service_worker:"zoom.js"}}));
+    await writeFile(ext+"/zoom.js","chrome.runtime.onInstalled.addListener(()=>{});chrome.tabs.onActivated.addListener(()=>{});");
+  }
+  const browserOptions=profile==="limpio"?{channel:"chromium",args:["--disable-extensions-except="+ext,"--load-extension="+ext]}:{};
+  ctx=await chromium.launchPersistentContext(dir+"/"+profile,{...browserOptions,viewport:{width,height},locale:"es-CO",timezoneId:"America/Bogota",headless:true,acceptDownloads:true,serviceWorkers:"block"});
   await ctx.route("**/*",route=>{
     const u=new URL(route.request().url());
     if ([app,auth,"http://localhost:54321"].includes(u.origin)) return route.continue();
@@ -198,6 +207,49 @@ async function recover(user){
   await expect(loc('.auth-card [role=status]')).toBeVisible();
   ok("Recuperación con correo local y actualización de contraseña");
 }
+async function checkPlans(){
+  phase("Comparar la prueba Premium y Gratis en una cuenta de ejemplo");
+  await go("/app/settings");
+  const plan=loc("#plan-settings");
+  await expect(plan.locator("dd").first()).toHaveText("Premium · prueba de 30 días");
+  await pictures(plan,"05-prueba");
+  await go("/app/health");
+  await loc(".sensitive-consent-page, .fitness-page__header").first().waitFor();
+  await expect(loc(".premium-gate")).toHaveCount(0);
+  // Shift only our random signup in the local Docker database. No provider calls.
+  assert.match(A.email,/^mbv-[a-f0-9-]+@example\.com$/);
+  assert.equal(process.env.GITHUB_ACTIONS,"true");
+  phase("Simular el día 31 sólo en Docker local");
+  const sql=`begin;
+    do $
+    declare fixture uuid;
+    begin
+      select id into strict fixture from auth.users where email='${A.email}';
+      update public.profiles set trial_started_at=trial_started_at - interval '31 days',trial_ends_at=trial_ends_at - interval '31 days' where user_id=fixture;
+      update public.commercial_trial_grants set trial_started_at=trial_started_at - interval '31 days',trial_ends_at=trial_ends_at - interval '31 days' where user_id=fixture and campaign_key='signup-30-v1';
+      if not found then raise exception 'missing test trial'; end if;
+      if exists(select 1 from public.billing_subscriptions where user_id=fixture) then raise exception 'unexpected subscription'; end if;
+    end $;
+    commit;`;
+  const tx=spawnSync("docker",["exec","-i","supabase_db_mbv_qa","psql","-U","postgres","-d","postgres","-v","ON_ERROR_STOP=1"],{input:sql,encoding:"utf8"});
+  assert.equal(tx.status,0);
+  await go("/app/settings");
+  await expect(plan.locator("dd").first()).toHaveText("Gratis");
+  await expect(plan).toContainText("Finanzas");
+  await pictures(plan,"06-gratis");
+  await go("/app/health");
+  await expect(loc(".premium-gate")).toBeVisible();
+  await find(A,B,firstIds);
+  ok("Día 31 simulado · Gratis, Finanzas, acceso Premium restringido y dos registros intactos sin suscripción");
+}
+async function checkUI(){
+  phase("Menú, foco, texto largo, Guardar y zoom en el perfil limpio");
+  const ui=await revisarInterfaz(page);
+  console.log("UI-RESULT "+JSON.stringify(ui));
+  assert.ok(ui.rows.every(r=>r.ok));
+  assert.ok(ui.zoom.browser.controls?.ok);
+  ok("Cinco tamaños, zoom nativo, texto largo, Enter y recarga sin duplicados");
+}
 try {
   await mkdir("qa-ejemplos",{recursive:true});
   await open();
@@ -205,6 +257,7 @@ try {
   await add(A,B);
   phase("Exportar A");
   const first=await backup(), initial=ids(first.data,A,B);
+  firstIds=initial;
   await ctx.close();
   phase("Reabrir Chromium en el perfil original");
   await open();
@@ -241,6 +294,8 @@ try {
   console.log("Colecciones y campos comparados",keys.length,"diferencias de serialización",diffs);
   assert.deepEqual(recovered.data,copy.data);
   ok("Restauración exacta de "+keys.length+" campos y colecciones tras recargar");
+  try{await checkPlans();}catch(e){console.error("FALLO · "+stage+" · "+e.name);process.exitCode=1;}
+  await checkUI();
 } catch(e) {
   console.error("FALLO · "+stage+" · "+e.name+" · "+(e.code??""));
   if(page&&!page.isClosed()){
