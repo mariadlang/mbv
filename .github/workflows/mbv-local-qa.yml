@@ -24,6 +24,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22.13.0
+      - name: Navegación de Mi día en escritorio y móvil
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps chromium
+          pnpm exec playwright test e2e/daily-task-flow.spec.ts --workers=1 --reporter=list
       - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13
         with:
           version: 2.84.2
@@ -52,8 +57,6 @@ jobs:
       - name: Cuenta normal en Chromium
         run: |
           set -eu
-          pnpm install --frozen-lockfile
-          pnpm exec playwright install --with-deps chromium
           export NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
           export NEXT_PUBLIC_SUPABASE_ANON_KEY="$(supabase status -o env | sed -n 's/^ANON_KEY="\(.*\)"$/\1/p')"
           test -n "$NEXT_PUBLIC_SUPABASE_ANON_KEY"

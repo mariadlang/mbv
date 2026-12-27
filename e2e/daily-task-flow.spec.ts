@@ -120,7 +120,7 @@ test("dated capture receipt opens and focuses the chosen day", async ({ page }) 
 test("switching a daily priority to a task leaves the existing priority in place", async ({ page }) => {
   test.setTimeout(120_000);
   await enter(page);
-  await page.locator(".today-priorities-card header").getByRole("button", { name: "Añadir", exact: true }).click();
+  await page.locator(".today-timeline-add-menu").getByRole("button", { name: "Prioridad", exact: true }).click();
   const drawer = page.getByRole("dialog", { name: "¿Qué quieres recordar?" });
   await drawer.getByLabel("Nombre", { exact: true }).fill("enviar presupuesto");
   await drawer.getByRole("button", { name: "Más opciones" }).click();
@@ -160,7 +160,11 @@ test("a priority selected from Mis listas defaults to the local day even after U
   const link = page.locator(".quick-capture-feedback").getByRole("link", { name: "Ver", exact: true });
   await expect(link).toHaveAttribute("href", /planning\?view=day&date=2026-12-11&task=/);
   await page.goto("/app/today");
-  await expect(page.locator(".today-priorities-card")).toContainText("enviar presupuesto");
+  const priorities = page.locator(".today-priorities-card");
+  await priorities.waitFor({ state: "attached" });
+  if (!(await priorities.isVisible())) await page.locator(".editorial-mobile-focus-button").click();
+  await expect(priorities).toBeVisible();
+  await expect(priorities).toContainText("enviar presupuesto");
   const { tasks } = await records(page);
   expect(tasks.filter(task => task.title === "enviar presupuesto")).toMatchObject([{ date: day, status: "planned", focusPriority: 2 }]);
 });
@@ -176,7 +180,7 @@ test("coffee and budget survive closing the tab with keyboard and compact layout
   await expect(list.locator(".brain-item").filter({ hasText: "comprar café" })).toHaveCount(1);
   await expect(list.locator("header small")).toHaveText("Pendientes: 1");
   await page.goto("/app/today");
-  await page.locator(".today-priorities-card header").getByRole("button", { name: "Añadir", exact: true }).click();
+  await page.locator(".today-timeline-add-menu").getByRole("button", { name: "Tarea", exact: true }).click();
   const drawer = page.getByRole("dialog", { name: "¿Qué quieres recordar?" });
   const title = drawer.getByLabel("Nombre", { exact: true });
   const more = drawer.getByRole("button", { name: "Más opciones" });
