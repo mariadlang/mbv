@@ -24,7 +24,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22.13.0
-          cache: pnpm
       - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13
         with:
           version: 2.84.2
@@ -50,3 +49,26 @@ jobs:
           supabase start -x studio,postgres-meta,edge-runtime,logflare,vector,supavisor,imgproxy,realtime,storage-api > "$RUNNER_TEMP/local-setup" 2>&1 || { echo 'No arrancó el entorno local.'; grep -E 'ERROR:|failed to pull|Error response from daemon:' "$RUNNER_TEMP/local-setup" | cut -c1-140 | tail -5; exit 1; }
           docker exec -i supabase_db_mbv_qa psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/tests/signup_premium_trial.sql
           docker exec -i supabase_db_mbv_qa psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "select count(*) as migrations from supabase_migrations.schema_migrations; select relrowsecurity as rls, count(*) from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' group by 1; select has_function_privilege('authenticated','public.ensure_user_access()', 'execute') as can_read_access;"
+      - name: Cuenta normal en Chromium
+        run: |
+          set -eu
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps chromium
+          export NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
+          export NEXT_PUBLIC_SUPABASE_ANON_KEY="$(supabase status -o env | sed -n 's/^ANON_KEY="\(.*\)"$/\1/p')"
+          test -n "$NEXT_PUBLIC_SUPABASE_ANON_KEY"
+          docker ps --format '{{.Image}}' | grep -E 'mailpit|gotrue|supabase/postgres:'
+          pnpm exec next dev --hostname 127.0.0.1 --port 3100 > "$RUNNER_TEMP/next-local" 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          curl -fsS --retry 30 --retry-connrefused --retry-delay 2 http://127.0.0.1:3100/ -o /dev/null
+          node scripts/qa-local-cuentas.mjs
+
+      - name: Capturas recortadas de ejemplo
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mbv-ejemplos
+          path: qa-ejemplos/*.png
+          if-no-files-found: ignore
+          retention-days: 7
