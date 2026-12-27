@@ -1,0 +1,52 @@
+name: MBV - Cuentas locales y respaldo
+on:
+  push:
+    branches: [qa/cuenta-local-20261227]
+permissions:
+  contents: read
+jobs:
+  usuario:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      CI: true
+      NEXT_TELEMETRY_DISABLED: '1'
+      NEXT_PUBLIC_MBV_E2E_ACCESS: '0'
+      NEXT_PUBLIC_MBV_CLOSED_BETA: '0'
+      TZ: America/Bogota
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.16.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.13.0
+          cache: pnpm
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13
+        with:
+          version: 2.84.2
+      - name: Base temporal, migraciones y Mailpit
+        run: |
+          set -eu
+          test ! -e supabase/config.toml
+          test ! -e supabase/.temp/project-ref
+          supabase init
+          python3 - <<'PY'
+          import pathlib, re, tomllib
+          p = pathlib.Path("supabase/config.toml")
+          t = re.sub('(?m)^project_id = .*$', 'project_id = "mbv_qa"', p.read_text())
+          t = t.replace('http://127.0.0.1:3000','http://127.0.0.1:3100').replace('http://localhost:3000','http://127.0.0.1:3100')
+          t = re.sub(r'(?m)^site_url = .*$', 'site_url = "http://127.0.0.1:3100"', t)
+          t = re.sub(r'(?m)^additional_redirect_urls = .*$', 'additional_redirect_urls = ["http://127.0.0.1:3100/**"]', t)
+          t = re.sub(r'(?m)^enable_confirmations = false', 'enable_confirmations = true', t, count=1)
+          config = tomllib.loads(t)
+          assert config['auth']['email']['enable_confirmations'] and not config['auth']['email'].get('smtp',{}).get('enabled')
+          assert config['project_id']=='mbv_qa'
+          p.write_text(t)
+          PY
+          supabase start -x studio,postgres-meta,edge-runtime,logflare,vector,supavisor,imgproxy,realtime,storage-api > "$RUNNER_TEMP/local-setup" 2>&1 || { echo 'No arrancó el entorno local.'; grep -E 'ERROR:|failed to pull|Error response from daemon:' "$RUNNER_TEMP/local-setup" | cut -c1-140 | tail -5; exit 1; }
+          docker exec -i supabase_db_mbv_qa psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/tests/signup_premium_trial.sql
+          docker exec -i supabase_db_mbv_qa psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "select count(*) as migrations from supabase_migrations.schema_migrations; select relrowsecurity as rls, count(*) from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' group by 1; select has_function_privilege('authenticated','public.ensure_user_access()', 'execute') as can_read_access;"
