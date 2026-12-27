@@ -116,3 +116,101 @@ test("dated capture receipt opens and focuses the chosen day", async ({ page }) 
   const coffee = (await records(page)).tasks.find(task => task.title === "café mañana")!;
   await expect(page.locator(`[id="captured-task-${coffee.id}"]`)).toBeFocused();
 });
+
+test("switching a daily priority to a task leaves the existing priority in place", async ({ page }) => {
+  test.setTimeout(120_000);
+  await enter(page);
+  await page.locator(".today-priorities-card header").getByRole("button", { name: "Añadir", exact: true }).click();
+  const drawer = page.getByRole("dialog", { name: "¿Qué quieres recordar?" });
+  await drawer.getByLabel("Nombre", { exact: true }).fill("enviar presupuesto");
+  await drawer.getByRole("button", { name: "Más opciones" }).click();
+  const type = drawer.getByRole("combobox", { name: "Tipo", exact: true });
+  await expect(type).toHaveValue("priority");
+  await type.selectOption("task");
+  await drawer.getByRole("button", { name: "Guardar", exact: true }).click();
+  await expect(drawer).toBeHidden();
+  await page.reload();
+  await expect(page.locator(".day-timeline-list")).toContainText("enviar presupuesto");
+  const { tasks } = await records(page);
+  const saved = tasks.filter(task => task.title === "enviar presupuesto");
+  expect(saved).toHaveLength(1);
+  expect(saved[0]).toMatchObject({ date: day, status: "planned" });
+  expect(saved[0].focusPriority).toBeUndefined();
+  expect(tasks.find(task => task.title === "Preparar mi día")?.focusPriority).toBe(1);
+});
+
+test("a priority selected from Mis listas defaults to the local day even after UTC midnight", async ({ page }) => {
+  test.setTimeout(120_000);
+  await enter(page);
+  await page.clock.setFixedTime(new Date(`${day}T23:30:00-05:00`));
+  await page.goto("/app/life-hub?tab=lists");
+  await page.getByRole("button", { name: "Captura rápida", exact: true }).click();
+  const drawer = page.getByRole("dialog", { name: "¿Qué quieres recordar?" });
+  await drawer.getByLabel("Nombre", { exact: true }).fill("enviar presupuesto");
+  await drawer.getByRole("button", { name: "Más opciones" }).click();
+  const type = drawer.getByRole("combobox", { name: "Tipo", exact: true });
+  const date = drawer.getByLabel("Fecha", { exact: true });
+  await type.selectOption("priority");
+  await expect(date).toHaveValue(day);
+  await type.selectOption("task");
+  await expect(date).toHaveValue("");
+  await type.selectOption("priority");
+  await drawer.getByRole("combobox", { name: "Posición", exact: true }).selectOption("2");
+  await drawer.getByRole("button", { name: "Guardar", exact: true }).click();
+  const link = page.locator(".quick-capture-feedback").getByRole("link", { name: "Ver", exact: true });
+  await expect(link).toHaveAttribute("href", /planning\?view=day&date=2026-12-11&task=/);
+  await page.goto("/app/today");
+  await expect(page.locator(".today-priorities-card")).toContainText("enviar presupuesto");
+  const { tasks } = await records(page);
+  expect(tasks.filter(task => task.title === "enviar presupuesto")).toMatchObject([{ date: day, status: "planned", focusPriority: 2 }]);
+});
+
+test("coffee and budget survive closing the tab with keyboard and compact layouts", async ({ page, context }, info) => {
+  test.setTimeout(120_000);
+  await enter(page);
+  await page.goto("/app/life-hub?tab=lists");
+  const list = page.locator(".brain-legacy-list");
+  await list.getByRole("button", { name: "Añadir", exact: true }).click();
+  await page.locator(".brain-item-editor").getByLabel("Nombre", { exact: true }).fill("comprar café");
+  await page.locator(".brain-item-editor").getByRole("button", { name: "Guardar", exact: true }).click();
+  await expect(list.locator(".brain-item").filter({ hasText: "comprar café" })).toHaveCount(1);
+  await expect(list.locator("header small")).toHaveText("Pendientes: 1");
+  await page.goto("/app/today");
+  await page.locator(".today-priorities-card header").getByRole("button", { name: "Añadir", exact: true }).click();
+  const drawer = page.getByRole("dialog", { name: "¿Qué quieres recordar?" });
+  const title = drawer.getByLabel("Nombre", { exact: true });
+  const more = drawer.getByRole("button", { name: "Más opciones" });
+  const save = drawer.getByRole("button", { name: "Guardar", exact: true });
+  const longTitle = "enviar presupuesto " + "con el detalle de cada entrega ".repeat(4).trim();
+  await title.fill(longTitle);
+  await title.press("Tab");
+  await expect(more).toBeFocused();
+  await more.press("Enter");
+  await expect(more).toHaveAttribute("aria-expanded", "true");
+  // Reduced viewport and reflow exercise layout only. These are not iOS or physical keyboards.
+  for (const [width, height] of [[390, 844], [390, 450], [768, 1024], [1440, 900], [720, 450]]) {
+    await page.setViewportSize({ width, height });
+    await expect(title).toHaveValue(longTitle);
+    await save.click({ trial: true });
+    await expect(save).toBeInViewport({ ratio: 0.95 });
+    await info.attach(`capture-${width}x${height}`, { body: await page.screenshot(), contentType: "image/png" });
+  }
+  await title.fill("enviar presupuesto");
+  await save.click();
+  await expect(drawer).toBeHidden();
+  await expect(page.locator(".day-timeline-list")).toContainText("enviar presupuesto");
+  const saved = await records(page);
+  await page.close();
+  const back = await context.newPage();
+  await back.clock.setFixedTime(new Date(`${day}T12:15:00-05:00`));
+  await back.goto("/app/life-hub?tab=lists");
+  await expect(back.locator(".brain-legacy-list .brain-item").filter({ hasText: "comprar café" })).toHaveCount(1);
+  await back.goto("/app/today");
+  await expect(back.locator(".day-timeline-list")).toContainText("enviar presupuesto");
+  const returned = await records(back);
+  for (const [table, name] of [["items", "comprar café"], ["tasks", "enviar presupuesto"]] as const) {
+    const ids = (data: typeof saved) => data[table].filter(item => item.title === name).map(item => item.id);
+    expect(ids(saved)).toHaveLength(1);
+    expect(ids(returned)).toEqual(ids(saved));
+  }
+});

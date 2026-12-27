@@ -9,6 +9,7 @@ import { Button } from "@/src/components/ui/Primitives";
 import { lockModalScroll } from "@/src/components/ui/Modal";
 import { useUnsavedDraft } from "@/src/components/navigation/UnsavedDraftProvider";
 import { useI18n } from "@/src/i18n/I18nProvider";
+import { toLocalDateKey } from "@/src/lib/dates";
 import { getTrialPlanningDateBounds, isTrialPlanningDateAllowed, TRIAL_PLANNING_LIMIT_MESSAGE, type UserAccess } from "@/src/domain/access";
 
 export type QuickCaptureDefaults = {
@@ -41,6 +42,7 @@ export function QuickCaptureDrawer({
   const [goalId, setGoalId] = useState("");
   const [projectId, setProjectId] = useState("");
   const [type, setType] = useState<CaptureType>("task");
+  const captureDate = date || (type === "priority" ? toLocalDateKey(new Date()) : "");
   const [focusPriority, setFocusPriority] = useState<"1" | "2" | "3">("1");
   const [optionsOpen, setOptionsOpen] = useState(false);
   const [feedback, setFeedback] = useState<{ id: string; title: string; destination: string; href: string } | null>(null);
@@ -93,16 +95,16 @@ export function QuickCaptureDrawer({
     event?.preventDefault();
     const cleanTitle = title.trim();
     if (!cleanTitle || saving) return;
-    if (date && !isTrialPlanningDateAllowed(access, date)) { setError(TRIAL_PLANNING_LIMIT_MESSAGE); return; }
+    if (captureDate && !isTrialPlanningDateAllowed(access, captureDate)) { setError(TRIAL_PLANNING_LIMIT_MESSAGE); return; }
     setSaving(true);
     setError("");
     try {
     const existingIds = new Set(planner.snapshot.tasks.map((task) => task.id));
     const next = await planner.createTaskDetailed({
       title: cleanTitle,
-      date: date || undefined,
+      date: captureDate || undefined,
       priority,
-      focusPriority: type === "priority" ? Number(focusPriority) as 1 | 2 | 3 : defaults.focusPriority,
+      focusPriority: type === "priority" ? Number(focusPriority) as 1 | 2 | 3 : undefined,
       goalId: goalId || undefined,
       projectId: projectId || undefined,
       periodPlanId: defaults.periodPlanId,
@@ -137,7 +139,7 @@ export function QuickCaptureDrawer({
           <label className="form-field"><span>Nombre</span><input ref={titleRef} required minLength={2} value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Escribe algo para recordarlo…" /></label>
           <button type="button" className="quick-capture-options-toggle" aria-expanded={optionsOpen} onClick={() => setOptionsOpen((current) => !current)}><span>Más opciones</span><ChevronDown size={17} /></button>
           {optionsOpen && <div className="quick-capture-options">
-            <label className="form-field"><span>Fecha</span><input type="date" min={trialDateBounds?.min} max={trialDateBounds?.max} value={date} onChange={(event) => { setDate(event.target.value); setError(""); }} /></label>
+            <label className="form-field"><span>Fecha</span><input type="date" min={trialDateBounds?.min} max={trialDateBounds?.max} value={captureDate} onChange={(event) => { setDate(event.target.value); setError(""); }} /></label>
             <label className="form-field"><span>Prioridad</span><select value={priority} onChange={(event) => setPriority(event.target.value as typeof priority)}><option value="low">Baja</option><option value="medium">Media</option><option value="high">Alta</option></select></label>
             <label className="form-field"><span>Meta</span><select value={goalId} onChange={(event) => setGoalId(event.target.value)}><option value="">Sin meta</option>{planner.snapshot.goals.filter((goal) => goal.status === "active").map((goal) => <option value={goal.id} key={goal.id} data-no-translate="true" translate="no">{goal.title}</option>)}</select></label>
             <label className="form-field"><span>Proyecto</span><select value={projectId} onChange={(event) => setProjectId(event.target.value)}><option value="">Sin proyecto</option>{planner.snapshot.projects.filter((project) => project.status === "active").map((project) => <option value={project.id} key={project.id} data-no-translate="true" translate="no">{project.name}</option>)}</select></label>
@@ -145,7 +147,7 @@ export function QuickCaptureDrawer({
             {type === "priority" && <label className="form-field"><span>Posición</span><select value={focusPriority} onChange={(event) => setFocusPriority(event.target.value as typeof focusPriority)}><option value="1">Prioridad 1</option><option value="2">Prioridad 2</option><option value="3">Prioridad 3</option></select></label>}
           </div>}
           {error && <p className="form-error" role="alert">{error}</p>}
-          <div className="quick-capture-actions"><small>{date ? "Se guardará en el día elegido." : m("space.inbox.capture.saveHint")}</small><Button type="submit" loading={saving}><Save size={16} /> Guardar</Button></div>
+          <div className="quick-capture-actions"><small>{captureDate ? "Se guardará en el día elegido." : m("space.inbox.capture.saveHint")}</small><Button type="submit" loading={saving}><Save size={16} /> Guardar</Button></div>
         </form>
       </aside>
     </div>, document.body)}

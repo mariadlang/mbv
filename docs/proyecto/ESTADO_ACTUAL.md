@@ -1,5 +1,11 @@
 # Estado actual de My Best Version
 
+## 2026-12-27 · MBV-12 · Destino de la captura rápida
+
+Sobre `e348ce4` (#6, que incluye #5), cambiar el tipo a Tarea elimina la posición de prioridad heredada. Al elegir Prioridad de Mi día sin fecha, el formulario muestra y usa la fecha local de hoy. Una fecha elegida prevalece. Mis listas muestra «Pendientes» tanto para un elemento como para varios. Sin migración ni cambios de acceso.
+
+En Linux, Node 24.24.0, la reproducción aislada del guardado pasó de 6/11 a 11/11 escenarios. Se usaron un repositorio en memoria y sustitutos de React, el navegador, formato de fecha y validación. Las reglas de acceso y de separación de perfiles se comprobaron por separado en 23 casos de Node. La prueba normal con correo local y restauración sigue siendo la de `9903433`. Se debe comprobar en Safari de iPhone físico y decidir por separado si abrir el piloto.
+
 ## 2026-12-11 · Capturar, encontrar y mantener un solo estado — en revisión
 
 Desde la candidata 60a3e57: «Ver» abre y enfoca el registro guardado; listas y tareas enlazadas comparten título, fecha y estado; mover o volver a programar conserva el ID y el completado. 693/693 unitarias y 10/10 E2E dirigidas/principales en Chromium local, móvil emulado y escritorio. Lint, tipos, build, i18n y tokens aprobados. Se conservan los intentos iniciales fallidos por matcher/selector y el límite del navegador alternativo en la [ficha de evidencia](../qa/daily-task-flow-2026-12-11.md). Rama fix/daily-task-flow-2026-12-11 para revisión; sin merge ni producción. MBV-19/MBV-12 conservan pendiente la aceptación física en Safari/iPhone. No hay prueba de uso espontáneo ni sincronización multidispositivo.
